@@ -45,7 +45,7 @@ button, .plain, .file { font: 600 17px/1.2 var(--ui); color: var(--ink); cursor:
 .boxed:hover { background: var(--ground-high); }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 
-.bar-top { display: flex; gap: 22px; align-items: center; padding: 6px var(--pad); height: 60px; }
+.bar-top { display: flex; gap: 22px; align-items: center; padding: 4px var(--pad); height: 54px; }
 .mark { font: 700 22px/1 var(--letter); }
 
 /* The stage: what the page says on one side, the letter on the other, the cable above. */
@@ -56,6 +56,8 @@ h1 { font: 400 32px/1.06 var(--letter); letter-spacing: -0.01em; text-wrap: bala
 [data-phase="ready"] h1 { font-size: clamp(46px, 13.4vw, 60px); max-width: none; }
 [data-phase="cut"] h1, [data-phase="reading"] h1 { font: 400 clamp(46px, 13.4vw, 60px)/1.06 "Redaction 50", var(--letter); max-width: none; }
 [data-phase="done"] h1, [data-phase="done"] #sub, [data-phase="cut"] #sub, [data-phase="reading"] #sub { max-width: none; }
+#scope { margin-top: 8px; max-width: 46ch; font-size: 16px; line-height: 1.4; }
+.own .status { height: auto; padding-bottom: 32px; }
 #replug { margin-top: 14px; }
 
 #proof { margin-top: 14px; }
@@ -121,7 +123,7 @@ textarea { resize: vertical; display: block; }
 table { border-collapse: collapse; width: 100%; max-width: 860px; font-variant-numeric: tabular-nums; }
 th, td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; vertical-align: bottom; }
 th:first-child { text-align: left; }
-caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
+caption { text-align: left; font: 700 21px/1.25 var(--letter); padding-bottom: 10px; }
 thead th { font-size: 15px; color: var(--ink-soft); line-height: 1.25; }
 tbody th { font-weight: 600; }
 tfoot td, tfoot th { font-weight: 700; border-bottom: 0; padding-top: 14px; }

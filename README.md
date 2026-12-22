@@ -16,7 +16,7 @@ People paste letters, contracts and medical notes into online assistants. The na
 
 1. A letter lies on the page with a cable plugged into it. The cable is the loading bar: it fills with the bytes of the model.
 2. You pull the plug, or turn off your Wi-Fi.
-3. The page tries to send the letter out in four ways: `fetch`, WebSocket, image, form. The browser refuses each one, and the directive on screen is the one named in its `securitypolicyviolation` event.
+3. The page tries to send the letter out in four ways: `fetch`, WebSocket, image, form. The attempts run again with your own text, once the first round has been refused in full. The browser refuses each one, and the directive on screen is the one named in its `securitypolicyviolation` event.
 4. The model reads the letter and black bars cover the personal data. The time shown is measured on your device.
 5. Then your own text, or a .txt, .docx or .pdf. Copy the masked version into any online assistant, paste its answer back, and the real names return locally.
 
@@ -36,6 +36,7 @@ People paste letters, contracts and medical notes into online assistants. The na
 - `src/core/model/` holds a WordPiece tokenizer that keeps character offsets and a classifier around [Rampart](https://huggingface.co/nationaldesignstudio/rampart) (14.7 MB, CC BY 4.0).
 - `src/core/merge.ts` combines both: a valid checksum beats the model, and a name found once is masked everywhere.
 - `src/core/labels.ts` gives the same person the same number: « Claire Morel » is `[PERSONNE_1]`, « Mme Morel » is `[PERSONNE_1_NOM]`. Two people with the same surname make « M. Morel » ambiguous, and it gets its own number.
+- A label is given once and never changes while the document is open. Words masked by hand get a neutral label, `[MASQUÉ_1]`, numbered apart, so an answer written for an earlier copy still comes back with the right names.
 - `src/core/restore.ts` puts the names back, even when the assistant moved, repeated, translated or reformatted the labels.
 
 ## Results
@@ -70,7 +71,7 @@ A leak is a letter or digit of a personal item that stays visible. Threshold and
 
 ## Decisions
 
-- **Sealed by header from the first byte**, not by JavaScript at the moment of the cut. The frame never had network access. The cable stands for the host page, which had it and loses it.
+- **Sealed by header from the first byte**, not by JavaScript at the moment of the cut. The header refuses requests, images, forms and scripts by URL. It does not stop the frame from navigating itself to another address of the site, so the host adds `frame-src 'none'` as soon as the frame is loaded, before any document is opened. The cable stands for the host page, which has the network and loses it.
 - **A small token classifier, not a chat model.** It fits in 14.7 MB, runs on a CPU and gives the same result twice.
 - **The leak rate first.** A missed name costs more than a word masked for nothing, so that is the number on the page.
 - **« Masquer », never « anonymiser ».** A text without names can still point to someone.
@@ -81,6 +82,12 @@ A leak is a letter or digit of a personal item that stays visible. Threshold and
 - The claim is: the browser blocks anything the code of this page tries to send. Browser extensions, screenshots and copy and paste are out of reach of a web page.
 - `connect-src` does not cover WebRTC. The page removes `RTCPeerConnection` from the frame by script, before any document is opened. That stops an accident, not a hostile script: a new empty inner frame would bring the function back.
 - It misses things. See the table above, and read the text again before sending it.
+- Known errors, left as they are:
+  - The model takes some trades for surnames: « boulanger » and « boulangère » get a bar. In one of our own trials it also masked a « Merci » at the end of a message.
+  - The model sometimes swallows the word after a name: « Karim Benali habite » is one bar.
+  - The model misses a surname that is also a common word when it starts a sentence without « M. » or « Mme »: « Petit vit chez Olivier » masks only « Olivier ».
+  - Labels: someone named only by a surname is taken for the one person of the text who carries it. « Madame Petit vit chez Olivier Petit » gives both the number 1. The names come back right, but the assistant may read one person where there are two.
+- It does not look for health, opinions or nicknames, nor for a password inside a sentence. « Mot de passe : … » is covered.
 - French paperwork first. The interface exists in English, the rules do not.
 - Text only: no OCR, and the layout of Word and PDF files is lost.
 - Tested automatically in Chromium only, on a desktop computer. The phone layout is tested at 375 px in the same browser, not on a real phone.

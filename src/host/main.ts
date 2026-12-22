@@ -1,4 +1,4 @@
-import { HOST_SEAL, insertPolicy, isUp, type Control, type Down, type FileName } from './protocol.ts';
+import { HOST_GUARD, HOST_SEAL, insertPolicy, isUp, type Control, type Down, type FileName } from './protocol.ts';
 
 interface Asset {
   name: FileName;
@@ -75,6 +75,7 @@ async function seal(): Promise<void> {
 }
 
 function start(): void {
+  insertPolicy(document, HOST_GUARD);
   const channel = new MessageChannel();
   port = channel.port1;
   port.onmessage = (e: MessageEvent<unknown>) => {

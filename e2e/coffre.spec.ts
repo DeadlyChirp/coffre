@@ -88,9 +88,10 @@ test('after the cut no request leaves, and a canary never appears anywhere', asy
 
   const canary = 'Zorglub Canarival';
   const before = hits.length;
-  const seen: string[] = [];
-  page.on('request', (r) => {
-    if (!r.url().startsWith('blob:') && !r.url().startsWith('data:')) seen.push(r.url());
+  // The four attempts run again with this text: the browser announces them, then refuses them. None may get an answer.
+  const answered: string[] = [];
+  page.on('response', (r) => {
+    if (!r.url().startsWith('blob:') && !r.url().startsWith('data:')) answered.push(r.url());
   });
   await frame.locator('#own').fill(`Bonjour,\nM. ${canary} habite 12 rue des Lilas, 69999 Valmont.\nSon numéro : 06 39 98 00 11.`);
   await frame.locator('#own-go').click();
@@ -101,7 +102,11 @@ test('after the cut no request leaves, and a canary never appears anywhere', asy
   await page.waitForTimeout(500);
 
   expect(await masked(frame)).not.toContain('Canarival');
-  expect(seen).toEqual([]);
+  expect(answered).toEqual([]);
+  await expect(frame.locator('#proof-title')).toContainText('avec votre texte dedans');
+  expect(await frame.locator('#ways code').allTextContents()).toEqual(['connect-src', 'connect-src', 'img-src', 'form-action']);
+  await expect(frame.locator('#big')).toHaveText(/^\d+ éléments masqués\. Relisez\.$/);
+  await expect(frame.locator('#scope')).toBeVisible();
   expect(hits.slice(before)).toEqual([]);
   expect(JSON.stringify(hits)).not.toMatch(/canarival|zorglub/i);
   // Nor did the sample letter reach the server during the four attempts.
@@ -161,6 +166,35 @@ test('the frame stays shut: no script by URL, no worker, no navigation, no WebRT
   expect(hits.slice(before)).toEqual([]);
 });
 
+test('before the cut the frame cannot leave its address either', async ({ page }) => {
+  const { frame } = await open(page);
+  const before = hits.length;
+  await frame.evaluate(() => void (location.href = `${document.URL}?fuite=avant`)).catch(() => {});
+  await page.waitForTimeout(700);
+  expect(JSON.stringify(hits.slice(before))).not.toContain('fuite');
+});
+
+test('mask late, then paste an answer written for the first copy: the names are right', async ({ page }) => {
+  const { frame } = await open(page);
+  await plug(frame).click();
+  await done(frame);
+  const first = await masked(frame);
+  await frame.locator('#word').fill('Valmont');
+  await frame.locator('#word-go').click();
+  await expect.poll(() => masked(frame)).toContain('Office du logement de [MASQUÉ_1]');
+  expect((await masked(frame)).replaceAll('[MASQUÉ_1]', 'Valmont')).toBe(first);
+  await frame.locator('#answer').fill('Bonjour [PERSONNE_1], [PERSONNE_2] doit appeler [PERSONNE_4] à [MASQUÉ_1].');
+  await expect(frame.locator('#restored')).toHaveText('Bonjour Claire Morel, Karim Benali doit appeler Sophie Lacroix à Valmont.');
+});
+
+test('the author link belongs to the host page, not to the frame', async ({ page }) => {
+  const { frame } = await open(page);
+  const link = page.locator('header a');
+  await expect(link).toHaveAttribute('href', 'https://portfolio.longtang.workers.dev');
+  await expect(link).toHaveText('Thanh Long Tang');
+  expect(await frame.locator('a[href^="http"]').count()).toBe(0);
+});
+
 test('files: a Word document and a PDF open after the cut', async ({ page }) => {
   const { frame } = await open(page);
   await plug(frame).click();
@@ -199,6 +233,17 @@ for (const width of [375, 1280]) {
   test(`nothing scrolls or sticks out sideways at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 812 });
     const { frame } = await open(page, width === 375 ? '' : '?lang=en');
+    if (width > 900) {
+      for (const _ of ['en', 'fr']) {
+        const gap = await frame.evaluate(() => {
+          const words = document.createRange();
+          words.selectNodeContents(document.getElementById('big')!);
+          return document.getElementById('sheet')!.getBoundingClientRect().left - words.getBoundingClientRect().right;
+        });
+        expect(gap).toBeGreaterThan(20);
+        await frame.locator('#lang').click();
+      }
+    }
     await plug(frame).click();
     await done(frame);
     expect(await frame.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);

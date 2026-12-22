@@ -1,9 +1,8 @@
 import { LETTER } from '../content/letter.ts';
 import { STRINGS, type Lang, type Strings } from '../content/strings.ts';
-import { apply, label, type Masked } from '../core/labels.ts';
-import { merge } from '../core/merge.ts';
+import { apply, LabelBook, type Masked } from '../core/labels.ts';
 import { restore } from '../core/restore.ts';
-import type { Item, Kind, Span } from '../core/types.ts';
+import type { Item, Kind } from '../core/types.ts';
 import report from '../data/eval.json';
 import { FRAME_SEAL, insertPolicy, type Control, type Down, type FileName, type Up } from '../host/protocol.ts';
 import { Cable } from './cable.ts';
@@ -27,14 +26,16 @@ const state = {
   alsoOffline: false,
   sample: true,
   text: LETTER,
-  spans: [] as Span[],
-  /** Values the visitor added, and labels they chose to show. */
-  hand: [] as string[],
+  /** The labels of the document on the desk. They never change while it stays there. */
+  book: null as LabelBook | null,
+  /** Labels the visitor chose to show. */
   shown: new Set<string>(),
   masked: null as Masked | null,
   reading: null as Reading | null,
   readShare: 0,
   outcomes: [] as Outcome[],
+  /** Were all four attempts of the last round refused? */
+  refused: false,
   control: null as Control | null,
   answerIsSample: false,
 };
@@ -60,6 +61,8 @@ function setText(el: HTMLElement, text: string): void {
 
 function speak(): void {
   document.body.dataset['phase'] = state.phase;
+  document.body.classList.toggle('own', !state.sample);
+  $('scope').hidden = state.sample || state.phase !== 'done';
   const big = $('big');
   const sub = $('sub');
   const n = state.masked?.items.length ?? 0;
@@ -81,11 +84,16 @@ function speak(): void {
     setText(big, state.wifi ? s.cutWifi : s.cut);
     setText(sub, state.phase === 'cut' ? s.trying : s.reading(percent(state.readShare, 0)));
   } else {
-    setText(big, state.sample ? s.done : s.doneOwn);
+    const hidden = state.masked?.items.filter((i) => !state.shown.has(base(i.label))).length ?? 0;
+    setText(big, state.sample ? s.done : n ? s.doneOwn(number(hidden), hidden) : s.doneOwnNone);
     if (state.reading && !state.reading.withModel) {
       setText(sub, s.doneRules(number(n)));
       replug = true;
-    } else setText(sub, n ? s.doneSub(number(n), duration(state.reading?.ms ?? 0)) + (state.alsoOffline ? ` ${s.alsoOffline}` : '') : s.doneNone);
+    } else {
+      const time = duration(state.reading?.ms ?? 0);
+      const line = state.sample ? s.doneSub(number(n), time) : n ? s.doneOwnSub(time) : s.doneNone;
+      setText(sub, state.alsoOffline ? `${line} ${s.alsoOffline}` : line);
+    }
   }
   $('replug').hidden = !replug;
 }
@@ -101,6 +109,12 @@ function showOutcome(o: Outcome): void {
   shot.setAttribute('aria-hidden', 'true');
   row.append(name, shot, verdict(o));
   $('ways').append(row);
+}
+
+function tellProof(): void {
+  setText($('proof-title'), state.sample ? s.proofTitle : s.proofOwn);
+  $('ways').replaceChildren();
+  state.outcomes.forEach(showOutcome);
 }
 
 function verdict(o: Outcome): HTMLElement {
@@ -127,8 +141,7 @@ function translate(): void {
   $('plug').setAttribute('aria-label', s.plugName);
   $('sheet').setAttribute('aria-label', s.sheetName);
   $('lang').lang = state.lang === 'fr' ? 'en' : 'fr';
-  $('ways').replaceChildren();
-  state.outcomes.forEach(showOutcome);
+  tellProof();
   if (state.phase === 'done') draw(true);
   speak();
   tellControl();
@@ -221,6 +234,7 @@ function explain(el: HTMLElement, item: Item): void {
     pop.hidePopover();
     const index = [...$('letter').querySelectorAll('.item')].indexOf(el);
     draw(true)[index]?.focus({ preventScroll: true });
+    speak();
     tellTrip();
   };
   pop.showPopover();
@@ -248,44 +262,33 @@ $('letter').addEventListener('copy', (e) => {
   e.preventDefault();
 });
 
-/** Every place where the word stands on its own, and those that no bar covers yet. */
-function places(value: string): { all: number; bare: Span[] } {
-  const re = new RegExp(`(?<![\\p{L}\\p{N}])${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'giu');
-  const hits = [...state.text.matchAll(re)].map((m): Span => ({ start: m.index, end: m.index + m[0].length, kind: guess(value), source: 'hand', why: 'hand' }));
-  return { all: hits.length, bare: hits.filter((h) => !state.spans.some((x) => x.start < h.end && h.start < x.end)) };
+function redraw(): void {
+  state.masked = state.book!.masked;
+  draw(true);
+  speak();
+  tellTrip();
 }
-
-function relabel(): void {
-  const hand = state.hand.flatMap((value) => places(value).bare);
-  state.masked = label(state.text, hand.length ? merge(state.text, [...state.spans, ...hand]) : state.spans);
-}
-
-const guess = (value: string): Kind => (/\d/.test(value) ? 'IDENTIFIANT' : 'PERSONNE');
 
 function maskWord(value: string): void {
-  const { all, bare } = places(value);
-  const count = bare.length;
+  const book = state.book;
+  if (!book) return;
   const note = $('note');
-  if (!count || state.hand.includes(value)) {
-    note.textContent = all ? s.wordAlready(value) : s.wordMissing(value);
+  const bars = book.mask(value);
+  if (typeof bars === 'string') {
+    note.textContent = bars === 'missing' ? s.wordMissing(value) : s.wordAlready(value);
     return;
   }
-  state.hand.push(value);
-  relabel();
-  draw(true);
-  tellTrip();
+  redraw();
   const undo = document.createElement('button');
   undo.type = 'button';
   undo.className = 'plain';
   undo.textContent = s.undo;
   undo.addEventListener('click', () => {
-    state.hand = state.hand.filter((x) => x !== value);
-    relabel();
-    draw(true);
-    tellTrip();
+    book.unmask(value);
+    redraw();
     note.replaceChildren();
   });
-  note.replaceChildren(s.maskedWord(value, count), undo);
+  note.replaceChildren(s.maskedWord(value, bars), undo);
 }
 
 $('letter').addEventListener('click', (e) => {
@@ -316,7 +319,7 @@ $('word').addEventListener('keydown', (e) => {
 // ---------------------------------------------------------------- reading
 
 async function read(text: string, sample: boolean): Promise<void> {
-  Object.assign(state, { text, sample, hand: [], masked: null, reading: null, readShare: 0, spans: [] });
+  Object.assign(state, { text, sample, book: null, masked: null, reading: null, readShare: 0 });
   state.shown.clear();
   $('note').replaceChildren();
   $('own-back').hidden = sample;
@@ -326,8 +329,27 @@ async function read(text: string, sample: boolean): Promise<void> {
     if (state.phase === 'reading') speak();
   });
   state.reading = reading;
-  state.spans = reading.spans;
-  relabel();
+  state.book = new LabelBook(text, reading.spans);
+  state.masked = state.book.masked;
+}
+
+/**
+ * The four attempts, for real, with the text that is on the desk. The first round carries the invented
+ * letter. A visitor's own text is only used once that round was refused to the last attempt.
+ */
+async function prove(text: string): Promise<void> {
+  const allowed = state.sample || state.refused;
+  state.outcomes = [];
+  $('proof').hidden = true;
+  tellProof();
+  if (!allowed) return;
+  const all = await tryToSend(text, () => {});
+  state.refused = all.length === 4 && all.every((o) => o.blocked);
+  for (const outcome of all) {
+    state.outcomes.push(outcome);
+    showOutcome(outcome);
+    await wait(reduced ? 0 : 150);
+  }
 }
 
 const engine = new Engine();
@@ -377,12 +399,7 @@ async function cut(): Promise<void> {
   // The model starts reading at once; what follows only waits for the eye.
   const reading = read(LETTER, true);
   await wait(reduced ? 0 : 420);
-  const attempts = tryToSend(LETTER, () => {});
-  for (const outcome of await attempts) {
-    state.outcomes.push(outcome);
-    showOutcome(outcome);
-    await wait(reduced ? 0 : 150);
-  }
+  await prove(LETTER);
   tellPolicy();
   if (!state.reading) {
     state.phase = 'reading';
@@ -408,6 +425,7 @@ async function finish(): Promise<void> {
 // ---------------------------------------------------------------- the visitor's own text
 
 async function readOwn(text: string): Promise<void> {
+  if (state.phase !== 'done') return;
   const problem = $('own-problem');
   problem.textContent = '';
   let clean = tidy(text);
@@ -425,8 +443,9 @@ async function readOwn(text: string): Promise<void> {
   state.phase = 'reading';
   $('acts').hidden = true;
   scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  const reading = read(clean, clean === LETTER);
   speak();
-  await read(clean, clean === LETTER);
+  await Promise.all([reading, prove(clean)]);
   await finish();
 }
 
@@ -530,7 +549,7 @@ function tellTrip(): void {
 
 function tellMisses(): void {
   const { gretel, letters } = report;
-  $('miss-lead').textContent = s.missLead(percent(gretel.both.leakRate), number(gretel.both.documents));
+  $('miss-lead').textContent = s.missLead(number(gretel.both.documents - gretel.both.documentsWithoutLeak), number(gretel.both.documents), percent(gretel.both.leakRate));
   $('miss-own').textContent = s.missOwn(percent(letters.both.leakRate), number(letters.both.documents));
   $('miss-over').textContent = s.missOver(percent(gretel.both.overMasking));
   const cell = (tag: 'th' | 'td', text: string, scope?: string) => {

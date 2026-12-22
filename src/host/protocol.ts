@@ -26,6 +26,12 @@ export type Down =
   | { t: 'failed'; reason: 'network' | 'integrity' }
   | { t: 'sealed'; control: Control };
 
+/**
+ * Inserted by the host as soon as the frame is loaded, long before a document is opened. The header of
+ * the frame does not stop it from going to another address of this site, with words in the address.
+ */
+export const HOST_GUARD = "frame-src 'none'";
+
 /** Policy inserted by the host when the plug is pulled: nothing can be loaded or framed any more. */
 export const HOST_SEAL =
   "default-src 'none'; connect-src 'none'; img-src 'none'; script-src 'none'; style-src 'none'; font-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'";

@@ -116,8 +116,19 @@ const phoneRule: Rule = (text) => [
   }),
 ];
 
-const emailRule: Rule = (text) =>
-  scan(text, /(?<![\p{L}\p{N}._%+-])[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/u, () => ({ kind: 'EMAIL', why: 'email' }));
+const emailRule: Rule = (text) => [
+  ...scan(text, /(?<![\p{L}\p{N}._%+-])[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/u, () => ({ kind: 'EMAIL', why: 'email' })),
+  // Written so that robots miss it: « nom [at] domaine [point] fr ».
+  ...scan(
+    text,
+    /(?<![\p{L}\p{N}._%+-])[\p{L}\p{N}._%+-]+[ \u00a0]?[[({](?:at|arobase)[\])}][ \u00a0]?[\p{L}\p{N}-]+(?:(?:\.|[ \u00a0]?[[({](?:dot|point)[\])}][ \u00a0]?)[\p{L}\p{N}-]+)+/iu,
+    () => ({ kind: 'EMAIL', why: 'email' }),
+  ),
+];
+
+/** « Mot de passe : … ». Only right after the words and a colon: a password inside a sentence is not looked for. */
+const secretRule: Rule = (text) =>
+  scan(text, /(?:mot de passe|\bmdp|password|code (?:secret|pin|d['’]acc[èe]s))[^\S\n]*[:=][^\S\n]*(?<v>\S{3,64})/i, () => ({ kind: 'SECRET', why: 'mot de passe' }));
 
 const VOIE =
   '(?:rue|avenue|av\\.?|boulevard|bd\\.?|bld\\.?|place|pl\\.?|allées?|chemin|impasse|quai|cours|route|square|passage|villa|sentier|esplanade|résidence|lotissement|faubourg|hameau|promenade|ruelle|traverse|voie)';
@@ -204,6 +215,7 @@ export const RULES: Record<string, { kind: Kind; run: Rule }> = {
   siret: { kind: 'SIRET', run: siretRule },
   telephone: { kind: 'TELEPHONE', run: phoneRule },
   email: { kind: 'EMAIL', run: emailRule },
+  secret: { kind: 'SECRET', run: secretRule },
   adresse: { kind: 'ADRESSE', run: addressRule },
   naissance: { kind: 'NAISSANCE', run: birthRule },
   fiscal: { kind: 'FISCAL', run: taxRule },

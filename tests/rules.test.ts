@@ -105,4 +105,11 @@ describe('rules on text', () => {
     expect(found('Madame, Monsieur, nous', 'PERSONNE')).toEqual([]);
     expect(found("M. Jean-Marc d'Aubigny viendra", 'PERSONNE')).toEqual(["Jean-Marc d'Aubigny"]);
   });
+  it('password after its name, and an e-mail written for humans', () => {
+    expect(found('Mot de passe : Tilleul-1987!', 'SECRET')).toEqual(['Tilleul-1987!']);
+    expect(found('mdp: abc123 puis', 'SECRET')).toEqual(['abc123']);
+    expect(found('Le mot de passe a été changé hier.', 'SECRET')).toEqual([]);
+    expect(found('Écrivez à paul.durand [at] exemple.fr ou jeanne(arobase)exemple[point]fr.', 'EMAIL')).toEqual(['paul.durand [at] exemple.fr', 'jeanne(arobase)exemple[point]fr']);
+    expect(found('Rendez-vous [at] 15 h', 'EMAIL')).toEqual([]);
+  });
 });

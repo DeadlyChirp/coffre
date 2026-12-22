@@ -19,9 +19,10 @@
     <div class="status">
       <h1 id="big" aria-live="polite"></h1>
       <p id="sub"></p>
+      <p id="scope" data-s="scope" hidden></p>
       <button type="button" class="main" id="replug" data-s="replug" hidden></button>
       <div id="proof" hidden>
-        <p id="proof-title" data-s="proofTitle"></p>
+        <p id="proof-title"></p>
         <ul id="ways" aria-labelledby="proof-title"></ul>
       </div>
       <div class="acts" id="acts" hidden>
@@ -89,6 +90,7 @@
       <p class="lead" id="miss-lead"></p>
       <p id="miss-own"></p>
       <p id="miss-over"></p>
+      <p data-s="scope"></p>
       <div class="scroll" tabindex="0" role="region" aria-labelledby="miss-lead"><table id="miss-table"></table></div>
       <p class="small" data-s="missSource"></p>
     </section>
@@ -111,6 +113,7 @@
 
 <footer>
   <p data-s="footer"></p>
+  <p data-s="made"></p>
   <p data-s="credits"></p>
 </footer>
 

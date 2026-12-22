@@ -66,7 +66,7 @@ export function label(text: string, spans: Span[]): Masked {
 
   // Never reuse a label the document already contains as plain text.
   const base = new Map<Kind, number>();
-  for (const m of text.matchAll(/\[([A-Z]+)_(\d+)/g)) {
+  for (const m of text.matchAll(/\[([A-ZÉ]+)_(\d+)/g)) {
     const kind = m[1] as Kind;
     base.set(kind, Math.max(base.get(kind) ?? 0, Number(m[2])));
   }
@@ -105,6 +105,98 @@ export function label(text: string, spans: Span[]): Masked {
   });
 
   return { text: apply(text, items), items, table };
+}
+
+interface Place {
+  start: number;
+  end: number;
+}
+
+/** What is left of a place once the bars already there are taken away. */
+function uncovered(text: string, place: Place, items: Item[]): Place[] {
+  const over = items.filter((k) => k.start < place.end && place.start < k.end).sort((a, b) => a.start - b.start);
+  if (!over.length) return [place];
+  const out: Place[] = [];
+  let at = place.start;
+  for (const next of [...over, { start: place.end, end: place.end }]) {
+    let start = at;
+    let end = Math.min(next.start, place.end);
+    while (start < end && !/[\p{L}\p{N}]/u.test(text[start]!)) start++;
+    while (end > start && !/[\p{L}\p{N}]/u.test(text[end - 1]!)) end--;
+    if (end > start) out.push({ start, end });
+    at = Math.max(at, next.end);
+  }
+  return out;
+}
+
+/**
+ * The labels of one document. A label is given once and never changes while the document is open:
+ * an answer written for the first copy must still come back with the right names after a late mask.
+ * Words masked by hand are numbered apart, after everything else, and an undone word keeps its label.
+ */
+export class LabelBook {
+  readonly text: string;
+  private readonly found: Item[];
+  private readonly table: Map<string, string>;
+  private readonly given = new Map<string, string>();
+  private readonly hand: string[] = [];
+  private last = 0;
+
+  constructor(text: string, spans: Span[]) {
+    const first = label(text, spans);
+    this.text = text;
+    this.found = first.items;
+    this.table = first.table;
+    for (const m of text.matchAll(/\[MASQUÉ_(\d+)/g)) this.last = Math.max(this.last, Number(m[1]));
+  }
+
+  get masked(): Masked {
+    const items = [...this.found];
+    for (const value of this.hand) {
+      for (const place of this.places(value)) {
+        for (const { start, end } of uncovered(this.text, place, items)) {
+          const text = this.text.slice(start, end);
+          items.push({ start, end, kind: 'MASQUÉ', source: 'hand', why: 'hand', text, label: this.name(text) });
+        }
+      }
+    }
+    items.sort((a, b) => a.start - b.start);
+    return { text: apply(this.text, items), items, table: this.table };
+  }
+
+  /** Masks a word everywhere. Returns the number of new bars. */
+  mask(value: string): number | 'missing' | 'already' {
+    if (!this.places(value).length) return 'missing';
+    if (this.hand.includes(value)) return 'already';
+    const before = this.masked.items.length;
+    this.hand.push(value);
+    const added = this.masked.items.length - before;
+    if (added) return added;
+    this.hand.pop();
+    return 'already';
+  }
+
+  unmask(value: string): void {
+    const at = this.hand.indexOf(value);
+    if (at >= 0) this.hand.splice(at, 1);
+  }
+
+  private name(text: string): string {
+    const key = plain(text);
+    let name = this.given.get(key);
+    if (!name) {
+      name = `MASQUÉ_${++this.last}`;
+      this.given.set(key, name);
+      this.table.set(name, text);
+    }
+    return name;
+  }
+
+  /** Every place where the word stands on its own, whatever its capitals. */
+  private places(value: string): Place[] {
+    const re = new RegExp(`(?<![\\p{L}\\p{N}])${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'giu');
+    return [...this.text.matchAll(re)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
+  }
 }
 
 export function apply(text: string, items: Item[]): string {

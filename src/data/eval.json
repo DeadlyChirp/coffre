@@ -43,7 +43,7 @@
       "personalCharacters": 18829,
       "leakRate": 0.6073,
       "recall": 0.3927,
-      "precision": 0.6149,
+      "precision": 0.6143,
       "overMasking": 0.0124,
       "byKind": {
         "PERSONNE": {
@@ -177,7 +177,7 @@
       "personalCharacters": 18829,
       "leakRate": 0.0726,
       "recall": 0.9274,
-      "precision": 0.6477,
+      "precision": 0.6476,
       "overMasking": 0.0254,
       "byKind": {
         "PERSONNE": {

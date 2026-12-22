@@ -4,7 +4,7 @@
 const ALIAS: Record<string, string> = {
   PERSON: 'PERSONNE', PEOPLE: 'PERSONNE', NAME: 'PERSONNE', ADDRESS: 'ADRESSE', PHONE: 'TELEPHONE', TELEPHONES: 'TELEPHONE',
   MAIL: 'EMAIL', COURRIEL: 'EMAIL', CARD: 'CARTE', BIRTH: 'NAISSANCE', BIRTHDATE: 'NAISSANCE', TAX: 'FISCAL', PLATE: 'PLAQUE',
-  IDENTIFIER: 'IDENTIFIANT', ID: 'IDENTIFIANT',
+  IDENTIFIER: 'IDENTIFIANT', ID: 'IDENTIFIANT', PASSWORD: 'SECRET', MASQUE: 'MASQUÉ', MASKED: 'MASQUÉ',
 };
 const FORM: Record<string, string> = { NOM: 'NOM', SURNAME: 'NOM', LASTNAME: 'NOM', PRENOM: 'PRENOM', FIRSTNAME: 'PRENOM' };
 
@@ -20,7 +20,7 @@ export interface Restored {
 
 // In brackets we accept spaces, hyphens, escaped underscores and any case. Without brackets, only the exact form.
 const LABEL =
-  /\\?\[[ \u00a0]*([\p{L}]{2,14})(?:[ \u00a0_-]|\\_)+(\d{1,3})(?:(?:[ \u00a0_-]|\\_)+(\p{L}{3,9}))?[ \u00a0]*\\?\]|(?<![\p{L}\p{N}_])([A-Z]{3,12})\\?_(\d{1,3})(?:\\?_(NOM|PRENOM))?(?![\p{L}\p{N}_])/gu;
+  /\\?\[[ \u00a0]*([\p{L}]{2,14})(?:[ \u00a0_-]|\\_)+(\d{1,3})(?:(?:[ \u00a0_-]|\\_)+(\p{L}{3,9}))?[ \u00a0]*\\?\]|(?<![\p{L}\p{N}_])([A-ZÉ]{3,12})\\?_(\d{1,3})(?:\\?_(NOM|PRENOM))?(?![\p{L}\p{N}_])/gu;
 
 export function restore(answer: string, table: ReadonlyMap<string, string>): Restored {
   let text = '';

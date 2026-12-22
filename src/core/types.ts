@@ -11,7 +11,10 @@ export type Kind =
   | 'NAISSANCE'
   | 'FISCAL'
   | 'PLAQUE'
-  | 'IDENTIFIANT';
+  | 'IDENTIFIANT'
+  | 'SECRET'
+  /** A word the visitor masked. It says nothing about what the word is. */
+  | 'MASQUÉ';
 
 /** What the model or a rule found, before merging. Offsets are UTF-16, end excluded. */
 export interface Span {
