@@ -1,7 +1,5 @@
 // Head's own proof, independent of the builder's tests: a canary document on the LIVE site, every request recorded.
-import { createRequire } from 'node:module';
-const require = createRequire('le-goulot/package.json');
-const { chromium } = require('@playwright/test');
+import { chromium } from '@playwright/test';
 const out = process.argv[2];
 const CANARY = 'ZEBULON-CANARI-7731';
 const b = await chromium.launch();
