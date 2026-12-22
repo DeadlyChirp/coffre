@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Coffre : masquer une lettre sans l’envoyer</title>
+<meta name="description" content="Un assistant qui lit une lettre, y masque les données personnelles et continue de travailler une fois le réseau coupé. Projet personnel, tout se passe dans le navigateur.">
+<meta name="theme-color" content="#c9d3dc">
+<link rel="icon" href="/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/src/host/host.css">
+</head>
+<body>
+<iframe id="salle" title="Coffre" sandbox="allow-scripts allow-forms" allow="clipboard-write *"></iframe>
+<noscript>
+<p>Coffre a besoin de JavaScript : la détection des données personnelles tourne dans votre navigateur, sur votre machine.</p>
+<p>Coffre needs JavaScript: personal data is detected in your browser, on your own machine.</p>
+</noscript>
+<script type="module" src="/src/host/main.ts"></script>
+</body>
+</html>

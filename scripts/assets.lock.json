@@ -1,0 +1,85 @@
+{
+  "groups": [
+    {
+      "kind": "models",
+      "dir": "models/rampart",
+      "repo": "nationaldesignstudio/rampart",
+      "revision": "b1993e4e68b082835b80ffc65acc03325ea2e501",
+      "licence": "CC-BY-4.0",
+      "files": [
+        {
+          "path": "onnx/model_q4.onnx",
+          "as": "model_q4.onnx",
+          "sha256": "9f27d24949b0581701071ea5ef522d77ccd3f50c525cc91eac4d265b0fc2afe5",
+          "bytes": 14693379
+        },
+        {
+          "path": "vocab.txt",
+          "sha256": "0fbe6b50061feabb9be68af471e9aa6df07a4bc428bdca4b0eff1fcd3612dee5",
+          "bytes": 134750
+        },
+        {
+          "path": "config.json",
+          "sha256": "003b84bbcd489f5e782fe5cad8f3249c3653ec880089abb1ccc398a0d895e3e6",
+          "bytes": 2328
+        },
+        {
+          "path": "tokenizer.json",
+          "sha256": "98ade711428b42a1b5343c403a73344535e92de8e19359cdb567ef34da210259",
+          "bytes": 441954
+        }
+      ]
+    },
+    {
+      "kind": "models",
+      "dir": "models/pii-large",
+      "repo": "newmean-ai/pii-large",
+      "revision": "1434be9ffb6f789468acdfedde9faedaae6f297e",
+      "licence": "Apache-2.0",
+      "files": [
+        {
+          "path": "onnx/model_q4e.onnx",
+          "as": "model_q4e.onnx",
+          "sha256": "576a030d803517d21423a2dc97d7a83fcb68563eec768ee7fbb0d95da91def40",
+          "bytes": 15492704
+        },
+        {
+          "path": "tokenizer.web.json",
+          "sha256": "11838f41d00124e43170c8f4e6d025ac5ea301ffee40bc0508b1a412c4fbf11d",
+          "bytes": 810589
+        },
+        {
+          "path": "tokenizer.json",
+          "sha256": "547c77a3f8f9ef1373006affb044bc8d487868a11e3cd199e72e6ba2266969fa",
+          "bytes": 2554906
+        },
+        {
+          "path": "config.json",
+          "sha256": "bad7b048fa9ff467cd99e3e0fe12fa490d266ff28d0f02458febcec3a11642ff",
+          "bytes": 1251
+        }
+      ]
+    },
+    {
+      "kind": "dataset",
+      "dir": "dataset",
+      "repo": "datasets/gretelai/synthetic_pii_finance_multilingual",
+      "revision": "7b844d16738527a04264f50214cb426a4cea0897",
+      "licence": "Apache-2.0",
+      "files": [
+        {
+          "path": "data/France_test-00000-of-00001.parquet",
+          "as": "France_test.parquet",
+          "sha256": "39fc2777822bbecab2d89bb23cbed40d9825ff4117897b8b025c02287f4ba845",
+          "bytes": 397822
+        },
+        {
+          "path": "data/France_train-00000-of-00001.parquet",
+          "as": "France_train.parquet",
+          "sha256": "a8303598dce1a6af58840d6e69ca31667f85da2abcad06b38c0cc8e296802825",
+          "bytes": 3340533
+        }
+      ]
+    }
+  ]
+}

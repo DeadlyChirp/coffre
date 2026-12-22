@@ -1,0 +1,8 @@
+node_modules/
+dist/
+models/
+dataset/
+.cache/
+test-results/
+playwright-report/
+.wrangler/

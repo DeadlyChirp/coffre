@@ -1,0 +1,35 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/cache@v4
+        with:
+          path: |
+            models
+            dataset
+          key: assets-${{ hashFiles('scripts/assets.lock.json') }}
+      - run: pnpm install --frozen-lockfile
+      - name: Download the weights and the dataset, check each sha256
+        run: node scripts/fetch-assets.mjs all
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - name: End to end, canary and request log included
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm e2e
+      - name: The published leak rate may not silently get worse
+        run: pnpm eval:check

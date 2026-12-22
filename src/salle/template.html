@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Coffre</title>
+<style>/*STYLE*/</style>
+</head>
+<body data-phase="loading">
+<header class="bar-top">
+  <p class="mark" data-s="title"></p>
+  <button type="button" class="plain" id="lang" data-s="switch"></button>
+</header>
+<button type="button" id="plug"></button>
+
+<main>
+  <section class="stage">
+    <div class="status">
+      <h1 id="big" aria-live="polite"></h1>
+      <p id="sub"></p>
+      <button type="button" class="main" id="replug" data-s="replug" hidden></button>
+      <div id="proof" hidden>
+        <p id="proof-title" data-s="proofTitle"></p>
+        <ul id="ways" aria-labelledby="proof-title"></ul>
+      </div>
+      <div class="acts" id="acts" hidden>
+        <button type="button" class="main" id="copy" data-s="copyMasked"></button>
+        <a class="plain" href="#yours" id="go-own" data-s="own"></a>
+      </div>
+    </div>
+
+    <div class="desk">
+      <article class="sheet" id="sheet">
+        <span class="socket" id="socket" aria-hidden="true"></span>
+        <div class="letter sample" id="letter" lang="fr"></div>
+      </article>
+      <div class="under" id="under" hidden>
+        <p id="hint" data-s="sheetHint"></p>
+        <p id="note" role="status"></p>
+        <div id="word-form">
+          <label for="word" data-s="wordLabel"></label>
+          <input id="word" autocomplete="off" autocapitalize="off" spellcheck="false" data-p="wordPlaceholder">
+          <button type="button" class="plain boxed" id="word-go" data-s="wordButton"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="after" id="after" hidden>
+    <section class="yours" id="yours" tabindex="-1">
+      <h2 data-s="yoursTitle"></h2>
+      <p data-s="yoursText"></p>
+      <label for="own" class="unseen" data-s="yoursLabel"></label>
+      <textarea id="own" rows="7" data-p="yoursPlaceholder" spellcheck="false"></textarea>
+      <div class="acts">
+        <button type="button" class="ink" id="own-go" data-s="yoursGo"></button>
+        <label class="plain boxed file"><input type="file" id="file" accept=".txt,.md,.csv,.docx,.pdf"><span data-s="yoursFile"></span></label>
+        <button type="button" class="plain" id="own-back" data-s="yoursBack" hidden></button>
+      </div>
+      <p class="problem" id="own-problem" role="alert"></p>
+    </section>
+
+    <section class="trip">
+      <h2 data-s="tripTitle"></h2>
+      <p data-s="tripText"></p>
+      <div class="desks">
+        <div>
+          <h3 id="t1" data-s="tripMasked"></h3>
+          <pre id="masked" tabindex="0" aria-labelledby="t1"></pre>
+          <button type="button" class="plain boxed" id="copy2" data-s="copyMasked"></button>
+        </div>
+        <div>
+          <h3><label for="answer" data-s="tripAnswer"></label></h3>
+          <textarea id="answer" rows="9" data-p="tripPlaceholder" spellcheck="false"></textarea>
+          <button type="button" class="plain boxed" id="sample-answer" data-s="tripSample"></button>
+          <p class="small" id="sample-note" data-s="tripSampleNote" hidden></p>
+        </div>
+        <div>
+          <h3 id="t3" data-s="tripResult"></h3>
+          <div id="restored" aria-labelledby="t3" role="region"></div>
+          <button type="button" class="plain boxed" id="copy3" data-s="tripCopy" hidden></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="misses">
+      <h2 data-s="missTitle"></h2>
+      <p class="lead" id="miss-lead"></p>
+      <p id="miss-own"></p>
+      <p id="miss-over"></p>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="miss-lead"><table id="miss-table"></table></div>
+      <p class="small" data-s="missSource"></p>
+    </section>
+
+    <section class="limits">
+      <h2 data-s="limitTitle"></h2>
+      <p class="lead" data-s="limit1"></p>
+      <p data-s="limit2"></p>
+      <p data-s="limit3"></p>
+      <p data-s="limit4"></p>
+      <dl>
+        <dt data-s="policyName"></dt>
+        <dd><code id="policy"></code></dd>
+      </dl>
+      <p id="control"></p>
+      <p data-s="rtcGone" id="rtc"></p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <p data-s="footer"></p>
+  <p data-s="credits"></p>
+</footer>
+
+<div id="why" popover="auto" role="dialog" aria-labelledby="why-kind">
+  <p id="why-kind"></p>
+  <p id="why-text"></p>
+  <button type="button" class="ink" id="why-toggle"></button>
+</div>
+
+<svg class="cable" aria-hidden="true">
+  <defs><clipPath id="slot"><rect id="slot-rect" x="-100" y="-300" width="6000" height="300"/></clipPath></defs>
+  <path class="sleeve" fill="none"/>
+  <path class="fill" fill="none" pathLength="1"/>
+  <path class="bulge" fill="none" pathLength="1"/>
+  <path class="shine" fill="none" pathLength="1"/>
+  <g id="slot-clip" clip-path="url(#slot)">
+    <g class="plug">
+      <path class="tongue" d="M-9 44h18v18h-18z"/>
+      <path class="pins" d="M-5.500 48v12M-1.800 48v12M1.800 48v12M5.500 48v12"/>
+      <path class="shell" d="M-15 20h30v23a3 3 0 0 1-3 3h-24a3 3 0 0 1-3-3z"/>
+      <path class="clip" d="M-5 26h10v14h-10z"/>
+      <path class="boot" d="M-8-4h16l5 25h-26z"/>
+      <path class="ribs" d="M-8.500 3h17M-9.700 9h19.400M-10.900 15h21.800"/>
+    </g>
+  </g>
+</svg>
+<script type="module">/*SCRIPT*/</script>
+</body>
+</html>
