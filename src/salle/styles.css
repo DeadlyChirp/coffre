@@ -121,6 +121,7 @@ textarea { resize: vertical; display: block; }
 table { border-collapse: collapse; width: 100%; max-width: 860px; font-variant-numeric: tabular-nums; }
 th, td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; vertical-align: bottom; }
 th:first-child { text-align: left; }
+caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
 thead th { font-size: 15px; color: var(--ink-soft); line-height: 1.25; }
 tbody th { font-weight: 600; }
 tfoot td, tfoot th { font-weight: 700; border-bottom: 0; padding-top: 14px; }
@@ -188,6 +189,10 @@ footer p + p { margin-top: 8px; color: var(--ink-soft); }
   .status .acts :is(.main, .plain) { font-size: 16px; white-space: nowrap; }
   .status .acts .main { flex: 1; padding: 0 10px; }
   footer { padding-bottom: 96px; }
+  table { font-size: 15px; }
+  th, td { padding-right: 7px; }
+  th:last-child, td:last-child { padding-right: 0; }
+  thead th { font-size: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

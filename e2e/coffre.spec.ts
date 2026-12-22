@@ -205,6 +205,7 @@ for (const width of [375, 1280]) {
     // The page clips what sticks out, so each control is measured too.
     const out = await frame.evaluate(() => [...document.querySelectorAll('button, a, input, textarea, h1')].filter((e) => e.checkVisibility() && !(e as HTMLInputElement).matches('[type=file]')).filter((e) => { const b = e.getBoundingClientRect(); return b.left < 0 || b.right > innerWidth; }).map((e) => e.id || e.textContent));
     expect(out).toEqual([]);
+    expect(await frame.locator('.scroll').evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
   });
 }
 

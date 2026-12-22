@@ -6,7 +6,7 @@ Personal project, built with AI assistance in December 2026. The letter, the peo
 
 ![The letter once the plug is pulled](docs/coffre-1280.png)
 
-Live demo: not deployed yet (`coffre` on Cloudflare Workers static assets).
+Live demo: https://coffre.longtang.workers.dev/ (Cloudflare Workers static assets).
 
 ## The problem
 

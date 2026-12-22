@@ -557,7 +557,6 @@ function tellMisses(): void {
   const foot = document.createElement('tfoot');
   foot.append(row(cell('th', s.missLeakRow, 'row'), cell('td', ''), ...[gretel.rules, gretel.model, gretel.both].map((r) => cell('td', percent(r.leakRate)))));
   const caption = document.createElement('caption');
-  caption.className = 'unseen';
   caption.textContent = s.missFull;
   $('miss-table').replaceChildren(caption, head, body, foot);
 }
