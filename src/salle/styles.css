@@ -5,16 +5,19 @@
 @font-face { font-family: Atkinson; src: url("@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; }
 
 :root {
-  --ground: #c9d3dc;
-  --ground-low: #b8c5d0;
-  --ground-high: #dde4ea;
-  --paper: #f8fafb;
-  --ink: #17212c;
-  --ink-soft: #3c4b5a;
-  --line: #8b9cab;
+  /* Plugged in, the light is on. Unplugged, the room takes the black of the bars: a bar is a hole into the same dark. */
   --bar: #06090d;
   --signal: #d2380f;
   --signal-low: #a92b09;
+  --paper: #fbfcfc;
+  --ground: #f7ca45;
+  --ground-low: #ecb92a;
+  --ground-high: #ffdf85;
+  --ink: #17212c;
+  --ink-soft: #453f2c;
+  --on-ink: #fff;
+  --line: #a87f14;
+  --warn: var(--signal-low);
   --letter: Redaction, Georgia, serif;
   --ui: Atkinson, system-ui, sans-serif;
   --radius: 3px;
@@ -22,6 +25,25 @@
   --pad: clamp(16px, 4.2vw, 56px);
 }
 
+body:is([data-phase="cut"], [data-phase="reading"], [data-phase="done"]) {
+  --ground: var(--bar);
+  --ground-low: #131b23;
+  --ground-high: #202b35;
+  --ink: #f5f8fa;
+  --ink-soft: #b4c1cc;
+  --on-ink: var(--bar);
+  --line: #53626f;
+  --warn: #ff9271;
+}
+/* Paper stays paper in both lights */
+body :is(.sheet, .cable, #why, #masked, #restored, input, textarea) {
+  --ground-high: #e3e9ee;
+  --ink: #17212c;
+  --ink-soft: #3c4b5a;
+  --on-ink: #fff;
+  --line: #8b9cab;
+  color: var(--ink);
+}
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body { margin: 0; background: var(--ground); color: var(--ink); font: 400 17px/1.5 var(--ui); overflow-x: clip; position: relative; }
@@ -37,7 +59,7 @@ button, .plain, .file { font: 600 17px/1.2 var(--ui); color: var(--ink); cursor:
 .main, .ink, .plain { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; border: 0; border-radius: var(--radius); background: none; text-align: center; }
 .main { padding: 0 20px; background: var(--signal); color: #fff; }
 .main:hover { background: var(--signal-low); }
-.ink { padding: 0 20px; background: var(--ink); color: var(--paper); }
+.ink { padding: 0 20px; background: var(--ink); color: var(--on-ink); }
 .ink:hover { background: var(--ink-soft); }
 .plain { padding: 0 4px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .plain:hover { text-decoration-thickness: 2px; }
@@ -50,11 +72,12 @@ button, .plain, .file { font: 600 17px/1.2 var(--ui); color: var(--ink); cursor:
 
 /* The stage: what the page says on one side, the letter on the other, the cable above. */
 .stage { padding: 0 var(--pad); }
-.status { height: 268px; padding-right: 0; }
+.status { height: 286px; padding-right: 0; }
 h1 { font: 400 32px/1.06 var(--letter); letter-spacing: -0.01em; text-wrap: balance; max-width: 72%; }
 #sub { margin-top: 10px; max-width: 72%; font-variant-numeric: tabular-nums; color: var(--ink-soft); font-size: 16px; line-height: 1.4; }
 [data-phase="ready"] h1 { font-size: clamp(46px, 13.4vw, 60px); max-width: none; }
 [data-phase="cut"] h1, [data-phase="reading"] h1 { font: 400 clamp(46px, 13.4vw, 60px)/1.06 "Redaction 50", var(--letter); max-width: none; }
+[data-phase="cut"] h1.alone, [data-phase="reading"] h1.alone { font-size: min(23vw, 96px); line-height: 0.9; }
 [data-phase="done"] h1, [data-phase="done"] #sub, [data-phase="cut"] #sub, [data-phase="reading"] #sub { max-width: none; }
 #scope { margin-top: 8px; max-width: 46ch; font-size: 16px; line-height: 1.4; }
 .own .status { height: auto; padding-bottom: 32px; }
@@ -66,11 +89,15 @@ h1 { font: 400 32px/1.06 var(--letter); letter-spacing: -0.01em; text-wrap: bala
 #ways .shot { position: relative; height: 2px; background: linear-gradient(var(--ink), var(--ink)) left / 100% 100% no-repeat; transform-origin: left; animation: shot 170ms cubic-bezier(.3, 0, .8, .6) both; }
 #ways .shot::after { content: ""; position: absolute; right: 0; top: -8px; width: 5px; height: 18px; background: var(--ink); animation: wall 90ms 150ms ease-out both; }
 #ways code { font-size: 14px; animation: wall 120ms 170ms both; }
-#ways .through { color: var(--signal-low); font-weight: 700; }
+#ways .through { color: var(--warn); font-weight: 700; }
 @keyframes shot { from { transform: scaleX(0); } }
 @keyframes wall { from { opacity: 0; } }
 
 .sheet { position: relative; background: var(--paper); padding: 46px clamp(18px, 5.6vw, 64px) 52px; box-shadow: 0 1px 0 var(--line), 0 22px 28px -24px rgb(23 33 44 / .55); transform-origin: 80% 0; }
+/* The light goes out on the letter too, then the reading lamp comes back */
+.sheet::after { content: ""; position: absolute; inset: 0; background: var(--bar); opacity: 0; pointer-events: none; }
+[data-phase="cut"] .sheet::after { animation: out 760ms linear both; }
+@keyframes out { 0%, 46% { opacity: .93; } 100% { opacity: 0; } }
 .letter { font: 400 17px/1.62 var(--letter); white-space: pre-wrap; overflow-wrap: break-word; min-height: 420px; }
 .letter.sample::first-line { font-weight: 700; font-size: 20px; }
 .socket { position: absolute; top: -9px; right: clamp(18px, 7vw, 74px); width: 46px; height: 17px; background: var(--line); border-radius: var(--radius) var(--radius) 0 0; }
@@ -98,26 +125,26 @@ textarea { resize: vertical; display: block; }
 .file:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 .after { padding: 72px var(--pad) 0; }
-.after section { max-width: 1180px; margin: 0 auto 88px; }
-.after h2 { font: 400 clamp(32px, 5vw, 52px)/1.08 var(--letter); letter-spacing: -0.01em; text-wrap: balance; }
+.after section { max-width: calc(1360px - 2 * var(--pad)); margin: 0 auto 112px; }
+.after h2 { font: 400 clamp(34px, 5vw, 68px)/1.04 var(--letter); letter-spacing: -0.01em; text-wrap: balance; }
 .after h2 + p { margin-top: 14px; }
 .after p { max-width: 62ch; }
 .yours textarea { margin: 20px 0 14px; font: 400 17px/1.6 var(--letter); }
 .yours.over textarea { border-color: var(--ink); background: var(--ground-high); }
-.problem { margin-top: 12px; font-weight: 600; color: var(--signal-low); }
+.problem { margin-top: 12px; font-weight: 600; color: var(--warn); }
 .problem:empty { display: none; }
 .small { font-size: 15px; color: var(--ink-soft); }
 
 .desks { display: grid; gap: 32px; margin-top: 28px; }
 .desks > div { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
 .desks h3 { font: 600 18px/1.3 var(--ui); }
-#masked { width: 100%; height: 300px; overflow: auto; padding: 14px; background: var(--ground-high); border-radius: var(--radius); font: 400 16px/1.55 "Redaction 35", var(--letter); white-space: pre-wrap; overflow-wrap: anywhere; }
+#masked { width: 100%; height: 300px; overflow: auto; padding: 14px; background: var(--paper); border-radius: var(--radius); font: 400 16px/1.55 "Redaction 35", var(--letter); white-space: pre-wrap; overflow-wrap: anywhere; }
 #answer { height: 300px; }
 #restored { width: 100%; min-height: 300px; padding: 14px; background: var(--paper); border-radius: var(--radius); font: 400 17px/1.55 var(--letter); white-space: pre-wrap; overflow-wrap: anywhere; }
 #restored.blank { color: var(--ink-soft); font-family: var(--ui); }
 #restored mark { background: none; color: inherit; font-weight: 700; }
 
-.lead { font-size: 21px; line-height: 1.42; }
+.lead { font-size: clamp(21px, 1.9vw, 28px); line-height: 1.36; }
 .misses p, .limits p { margin-top: 12px; }
 .scroll { overflow-x: auto; margin: 28px 0 4px; }
 table { border-collapse: collapse; width: 100%; max-width: 860px; font-variant-numeric: tabular-nums; }
@@ -162,6 +189,7 @@ footer p + p { margin-top: 8px; color: var(--ink-soft); }
   #sub { font-size: 19px; max-width: 34ch; margin-top: 16px; }
   [data-phase="ready"] h1 { font-size: clamp(54px, 6.7vw, 100px); }
   [data-phase="cut"] h1, [data-phase="reading"] h1 { font-size: clamp(66px, 8.2vw, 116px); }
+  [data-phase="cut"] h1.alone, [data-phase="reading"] h1.alone { font-size: min(13.2vw, 206px); line-height: 0.86; margin-left: -0.04em; }
   [data-phase="done"] h1 { font-size: clamp(48px, 5vw, 68px); }
   #proof { margin-top: 28px; }
   #proof-title { font-size: 17px; }
@@ -200,5 +228,5 @@ footer p + p { margin-top: 8px; color: var(--ink-soft); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .item.on { transition: none; animation: none; }
-  #ways .shot, #ways .shot::after, #ways code { animation: none; }
+  #ways .shot, #ways .shot::after, #ways code, .sheet::after { animation: none !important; }
 }

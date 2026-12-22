@@ -1,7 +1,7 @@
-html, body { height: 100%; margin: 0; background: #c9d3dc; }
+html, body { height: 100%; margin: 0; background: #f7ca45; }
 body { display: flex; flex-direction: column; height: 100dvh; }
-/* The strip belongs to the page that has the network: the cable comes out from under it. */
-header { flex: none; display: flex; padding: 0 clamp(16px, 4.2vw, 56px); background: #b8c5d0; }
+/* The strip belongs to the page that has the network: the cable comes out from under it, and its light stays on after the cut. */
+header { flex: none; display: flex; padding: 0 clamp(16px, 4.2vw, 56px); background: #ecb92a; }
 header a { display: inline-flex; align-items: center; min-height: 44px; color: #17212c; font: 16px/1 Georgia, serif; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 header a:hover { text-decoration-thickness: 2px; }
 header a:focus-visible { outline: 3px solid #17212c; outline-offset: -3px; }

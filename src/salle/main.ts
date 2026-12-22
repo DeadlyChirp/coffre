@@ -67,6 +67,8 @@ function speak(): void {
   const sub = $('sub');
   const n = state.masked?.items.length ?? 0;
   let replug = false;
+  // One word fills the room; « Wi‑Fi coupé. » needs the smaller size
+  big.classList.toggle('alone', !state.wifi);
   if (state.phase === 'loading') {
     if (state.problem === 'network' || state.problem === 'integrity') {
       setText(big, s.failedTitle);

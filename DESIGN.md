@@ -40,7 +40,7 @@ After the reveal: « À vous » : paste text or drop a .txt, .docx or .pdf. The 
 Say « masquer » or « pseudonymiser », never « anonymiser » : a masked document can still identify someone. The page says it in one sentence.
 
 ## Art direction
-World: a letter on a desk, and one cable. Ground a cold pale blue-grey, sheet nearly white, ink near-black with a blue cast. The black bars are the strongest thing on the page and nothing else may be solid black. One accent, a signal orange-red, used for the cable, the plug and the primary action, and for nothing else.
+World: a letter on a desk, and one cable. While the cable is in, the room is lit: a flat lamp yellow, sheet nearly white. When the plug comes out, the room takes the exact black of the bars, the letter goes dark for a third of a second, and one word fills the left half. From then on a bar on the letter is a hole into the same dark. The strip at the top belongs to the page that still has the network, so its light stays on. One accent, a signal orange-red, used for the cable, the plug and the primary action, and for nothing else.
 Type: `Redaction` (OFL, made for a project about redaction) for the letter and the big line, including its degraded cuts (35, 50) as the masked state; a plain legible sans for controls (Atkinson Hyperlegible Next or similar, OFL). No mono except inside the technical proof panel where directives are real code.
 The cable is drawn in SVG or canvas with a simple rope simulation (Verlet), weight and swing, drops off the screen when pulled. Reduced motion: the cable simply disappears and the bars appear at once.
 At 375 px the cable enters at the top right, the letter takes the full width, the plug is a 56 px target.
