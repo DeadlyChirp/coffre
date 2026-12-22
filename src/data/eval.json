@@ -1,1 +1,531 @@
-{"gretel":{"rules":{"documents":0,"documentsWithoutLeak":0,"leakRate":0,"recall":0,"precision":0,"overMasking":0,"byKind":{"PERSONNE":{"items":0,"recall":0}}},"model":{"documents":0,"documentsWithoutLeak":0,"leakRate":0,"recall":0,"precision":0,"overMasking":0,"byKind":{"PERSONNE":{"items":0,"recall":0}}},"both":{"documents":0,"documentsWithoutLeak":0,"leakRate":0,"recall":0,"precision":0,"overMasking":0,"byKind":{"PERSONNE":{"items":0,"recall":0}}}},"letters":{"rules":{"documents":0,"documentsWithoutLeak":0,"leakRate":0,"recall":0,"precision":0,"overMasking":0,"byKind":{"PERSONNE":{"items":0,"recall":0}}},"model":{"documents":0,"documentsWithoutLeak":0,"leakRate":0,"recall":0,"precision":0,"overMasking":0,"byKind":{"PERSONNE":{"items":0,"recall":0}}},"both":{"documents":0,"documentsWithoutLeak":0,"leakRate":0,"recall":0,"precision":0,"overMasking":0,"byKind":{"PERSONNE":{"items":0,"recall":0}}}}}
+{
+  "floor": 0.2,
+  "window": 200,
+  "model": "nationaldesignstudio/rampart@b1993e4e",
+  "dataset": "gretelai/synthetic_pii_finance_multilingual@7b844d16",
+  "mapped": {
+    "name": "PERSONNE",
+    "first_name": "PERSONNE",
+    "last_name": "PERSONNE",
+    "street_address": "ADRESSE",
+    "phone_number": "TELEPHONE",
+    "email": "EMAIL",
+    "date_of_birth": "NAISSANCE",
+    "iban": "IBAN",
+    "credit_card_number": "CARTE",
+    "ssn": "IDENTIFIANT",
+    "passport_number": "IDENTIFIANT",
+    "driver_license_number": "IDENTIFIANT",
+    "customer_id": "IDENTIFIANT",
+    "employee_id": "IDENTIFIANT",
+    "bban": "IDENTIFIANT",
+    "bank_routing_number": "IDENTIFIANT"
+  },
+  "excluded": {
+    "company": "organisation, not a person",
+    "date": "not a birth date",
+    "time": "not personal",
+    "date_time": "not personal",
+    "swift_bic_code": "identifies a bank",
+    "user_name": "online account",
+    "ipv4": "network",
+    "ipv6": "network",
+    "local_latlng": "coordinates",
+    "api_key": "secret",
+    "password": "secret",
+    "account_pin": "secret",
+    "credit_card_security_code": "secret"
+  },
+  "gretel": {
+    "rules": {
+      "documents": 443,
+      "documentsWithoutLeak": 164,
+      "personalCharacters": 18829,
+      "leakRate": 0.6073,
+      "recall": 0.3927,
+      "precision": 0.6149,
+      "overMasking": 0.0124,
+      "byKind": {
+        "PERSONNE": {
+          "items": 544,
+          "fullyMasked": 64,
+          "partlyMasked": 97,
+          "recall": 0.1176,
+          "leakRate": 0.7088
+        },
+        "ADRESSE": {
+          "items": 340,
+          "fullyMasked": 96,
+          "partlyMasked": 28,
+          "recall": 0.2824,
+          "leakRate": 0.6073
+        },
+        "IDENTIFIANT": {
+          "items": 96,
+          "fullyMasked": 35,
+          "partlyMasked": 0,
+          "recall": 0.3646,
+          "leakRate": 0.681
+        },
+        "TELEPHONE": {
+          "items": 71,
+          "fullyMasked": 66,
+          "partlyMasked": 0,
+          "recall": 0.9296,
+          "leakRate": 0.0619
+        },
+        "EMAIL": {
+          "items": 34,
+          "fullyMasked": 34,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "IBAN": {
+          "items": 23,
+          "fullyMasked": 17,
+          "partlyMasked": 4,
+          "recall": 0.7391,
+          "leakRate": 0.0956
+        },
+        "NAISSANCE": {
+          "items": 21,
+          "fullyMasked": 18,
+          "partlyMasked": 0,
+          "recall": 0.8571,
+          "leakRate": 0.1283
+        },
+        "CARTE": {
+          "items": 14,
+          "fullyMasked": 9,
+          "partlyMasked": 0,
+          "recall": 0.6429,
+          "leakRate": 0.346
+        }
+      }
+    },
+    "model": {
+      "documents": 443,
+      "documentsWithoutLeak": 269,
+      "personalCharacters": 18829,
+      "leakRate": 0.1489,
+      "recall": 0.8511,
+      "precision": 0.6768,
+      "overMasking": 0.0204,
+      "byKind": {
+        "PERSONNE": {
+          "items": 544,
+          "fullyMasked": 419,
+          "partlyMasked": 93,
+          "recall": 0.7702,
+          "leakRate": 0.0931
+        },
+        "ADRESSE": {
+          "items": 340,
+          "fullyMasked": 226,
+          "partlyMasked": 98,
+          "recall": 0.6647,
+          "leakRate": 0.104
+        },
+        "IDENTIFIANT": {
+          "items": 96,
+          "fullyMasked": 80,
+          "partlyMasked": 5,
+          "recall": 0.8333,
+          "leakRate": 0.137
+        },
+        "TELEPHONE": {
+          "items": 71,
+          "fullyMasked": 38,
+          "partlyMasked": 14,
+          "recall": 0.5352,
+          "leakRate": 0.3465
+        },
+        "EMAIL": {
+          "items": 34,
+          "fullyMasked": 7,
+          "partlyMasked": 14,
+          "recall": 0.2059,
+          "leakRate": 0.5501
+        },
+        "IBAN": {
+          "items": 23,
+          "fullyMasked": 12,
+          "partlyMasked": 4,
+          "recall": 0.5217,
+          "leakRate": 0.4177
+        },
+        "NAISSANCE": {
+          "items": 21,
+          "fullyMasked": 0,
+          "partlyMasked": 0,
+          "recall": 0,
+          "leakRate": 1
+        },
+        "CARTE": {
+          "items": 14,
+          "fullyMasked": 10,
+          "partlyMasked": 4,
+          "recall": 0.7143,
+          "leakRate": 0.0569
+        }
+      }
+    },
+    "both": {
+      "documents": 443,
+      "documentsWithoutLeak": 320,
+      "personalCharacters": 18829,
+      "leakRate": 0.0726,
+      "recall": 0.9274,
+      "precision": 0.6477,
+      "overMasking": 0.0254,
+      "byKind": {
+        "PERSONNE": {
+          "items": 544,
+          "fullyMasked": 420,
+          "partlyMasked": 92,
+          "recall": 0.7721,
+          "leakRate": 0.0924
+        },
+        "ADRESSE": {
+          "items": 340,
+          "fullyMasked": 272,
+          "partlyMasked": 54,
+          "recall": 0.8,
+          "leakRate": 0.0481
+        },
+        "IDENTIFIANT": {
+          "items": 96,
+          "fullyMasked": 85,
+          "partlyMasked": 2,
+          "recall": 0.8854,
+          "leakRate": 0.1145
+        },
+        "TELEPHONE": {
+          "items": 71,
+          "fullyMasked": 68,
+          "partlyMasked": 0,
+          "recall": 0.9577,
+          "leakRate": 0.0343
+        },
+        "EMAIL": {
+          "items": 34,
+          "fullyMasked": 34,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "IBAN": {
+          "items": 23,
+          "fullyMasked": 17,
+          "partlyMasked": 4,
+          "recall": 0.7391,
+          "leakRate": 0.0956
+        },
+        "NAISSANCE": {
+          "items": 21,
+          "fullyMasked": 18,
+          "partlyMasked": 0,
+          "recall": 0.8571,
+          "leakRate": 0.1283
+        },
+        "CARTE": {
+          "items": 14,
+          "fullyMasked": 11,
+          "partlyMasked": 3,
+          "recall": 0.7857,
+          "leakRate": 0.0427
+        }
+      }
+    },
+    "skippedAnnotations": 61
+  },
+  "letters": {
+    "rules": {
+      "documents": 15,
+      "documentsWithoutLeak": 1,
+      "personalCharacters": 1404,
+      "leakRate": 0.2557,
+      "recall": 0.7443,
+      "precision": 0.999,
+      "overMasking": 0.0003,
+      "byKind": {
+        "PERSONNE": {
+          "items": 62,
+          "fullyMasked": 28,
+          "partlyMasked": 6,
+          "recall": 0.4516,
+          "leakRate": 0.519
+        },
+        "ADRESSE": {
+          "items": 10,
+          "fullyMasked": 10,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "TELEPHONE": {
+          "items": 8,
+          "fullyMasked": 8,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "NAISSANCE": {
+          "items": 6,
+          "fullyMasked": 5,
+          "partlyMasked": 0,
+          "recall": 0.8333,
+          "leakRate": 0.1356
+        },
+        "IDENTIFIANT": {
+          "items": 6,
+          "fullyMasked": 2,
+          "partlyMasked": 0,
+          "recall": 0.3333,
+          "leakRate": 0.6667
+        },
+        "NIR": {
+          "items": 5,
+          "fullyMasked": 5,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "EMAIL": {
+          "items": 3,
+          "fullyMasked": 3,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "IBAN": {
+          "items": 3,
+          "fullyMasked": 3,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "PLAQUE": {
+          "items": 2,
+          "fullyMasked": 2,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "CARTE": {
+          "items": 1,
+          "fullyMasked": 1,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "FISCAL": {
+          "items": 1,
+          "fullyMasked": 1,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "SIRET": {
+          "items": 1,
+          "fullyMasked": 1,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        }
+      }
+    },
+    "model": {
+      "documents": 15,
+      "documentsWithoutLeak": 2,
+      "personalCharacters": 1404,
+      "leakRate": 0.208,
+      "recall": 0.792,
+      "precision": 0.957,
+      "overMasking": 0.014,
+      "byKind": {
+        "PERSONNE": {
+          "items": 62,
+          "fullyMasked": 57,
+          "partlyMasked": 1,
+          "recall": 0.9194,
+          "leakRate": 0.0476
+        },
+        "ADRESSE": {
+          "items": 10,
+          "fullyMasked": 8,
+          "partlyMasked": 1,
+          "recall": 0.8,
+          "leakRate": 0.1019
+        },
+        "TELEPHONE": {
+          "items": 8,
+          "fullyMasked": 7,
+          "partlyMasked": 1,
+          "recall": 0.875,
+          "leakRate": 0.0244
+        },
+        "NAISSANCE": {
+          "items": 6,
+          "fullyMasked": 0,
+          "partlyMasked": 0,
+          "recall": 0,
+          "leakRate": 1
+        },
+        "IDENTIFIANT": {
+          "items": 6,
+          "fullyMasked": 3,
+          "partlyMasked": 1,
+          "recall": 0.5,
+          "leakRate": 0.3333
+        },
+        "NIR": {
+          "items": 5,
+          "fullyMasked": 0,
+          "partlyMasked": 5,
+          "recall": 0,
+          "leakRate": 0.12
+        },
+        "EMAIL": {
+          "items": 3,
+          "fullyMasked": 0,
+          "partlyMasked": 1,
+          "recall": 0,
+          "leakRate": 0.809
+        },
+        "IBAN": {
+          "items": 3,
+          "fullyMasked": 0,
+          "partlyMasked": 2,
+          "recall": 0,
+          "leakRate": 0.8148
+        },
+        "PLAQUE": {
+          "items": 2,
+          "fullyMasked": 0,
+          "partlyMasked": 2,
+          "recall": 0,
+          "leakRate": 0.2857
+        },
+        "CARTE": {
+          "items": 1,
+          "fullyMasked": 1,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "FISCAL": {
+          "items": 1,
+          "fullyMasked": 1,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "SIRET": {
+          "items": 1,
+          "fullyMasked": 1,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        }
+      }
+    },
+    "both": {
+      "documents": 15,
+      "documentsWithoutLeak": 10,
+      "personalCharacters": 1404,
+      "leakRate": 0.0285,
+      "recall": 0.9715,
+      "precision": 0.964,
+      "overMasking": 0.0143,
+      "byKind": {
+        "PERSONNE": {
+          "items": 62,
+          "fullyMasked": 60,
+          "partlyMasked": 1,
+          "recall": 0.9677,
+          "leakRate": 0.0222
+        },
+        "ADRESSE": {
+          "items": 10,
+          "fullyMasked": 10,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "TELEPHONE": {
+          "items": 8,
+          "fullyMasked": 8,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "NAISSANCE": {
+          "items": 6,
+          "fullyMasked": 5,
+          "partlyMasked": 0,
+          "recall": 0.8333,
+          "leakRate": 0.1356
+        },
+        "IDENTIFIANT": {
+          "items": 6,
+          "fullyMasked": 3,
+          "partlyMasked": 1,
+          "recall": 0.5,
+          "leakRate": 0.3333
+        },
+        "NIR": {
+          "items": 5,
+          "fullyMasked": 5,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "EMAIL": {
+          "items": 3,
+          "fullyMasked": 3,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "IBAN": {
+          "items": 3,
+          "fullyMasked": 3,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "PLAQUE": {
+          "items": 2,
+          "fullyMasked": 2,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "CARTE": {
+          "items": 1,
+          "fullyMasked": 1,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "FISCAL": {
+          "items": 1,
+          "fullyMasked": 1,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        },
+        "SIRET": {
+          "items": 1,
+          "fullyMasked": 1,
+          "partlyMasked": 0,
+          "recall": 1,
+          "leakRate": 0
+        }
+      }
+    },
+    "skippedAnnotations": 0
+  }
+}

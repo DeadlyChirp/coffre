@@ -1,5 +1,5 @@
 import type { Kind, Span } from '../types.ts';
-import { IBAN_LENGTH, iban, luhn, nir, siret } from './checksums.ts';
+import { IBAN_LENGTH, iban, luhn, nir, rib, siret } from './checksums.ts';
 
 /** Space, no-break space, narrow no-break space. Never a line break. */
 const S = '[ \\u00a0\\u202f]';
@@ -9,7 +9,7 @@ const WORD = `[${UP}][${UP}${LOW}'’-]*`;
 
 const MONTHS =
   '(?:janvier|février|fevrier|mars|avril|mai|juin|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)';
-const DATE = `(?:\\d{1,2}(?:er)?${S}+${MONTHS}${S}+\\d{4}|\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4}|\\d{4}-\\d{2}-\\d{2})`;
+const DATE = `(?:\\d{1,2}(?:er)?${S}+(?:${MONTHS}|[A-Za-z]{3,9}\\.?)${S}+\\d{4}|\\d{1,2}[/.-]\\d{1,2}[/.-]\\d{2,4}|\\d{4}-\\d{2}-\\d{2})`;
 
 type Found = Omit<Span, 'source'>;
 type Rule = (text: string) => Found[];
@@ -72,10 +72,20 @@ const ibanRule: Rule = (text) => {
   return out;
 };
 
+/** The older French account number, still printed on bank slips next to the IBAN. */
+const ribRule: Rule = (text) =>
+  scan(text, new RegExp(`(?<![\\w])\\d{5}${S}?\\d{5}${S}?[A-Z0-9]{11}${S}?\\d{2}(?![\\w])`), (value, m) => {
+    const valid = rib(value);
+    if (!valid && !near(m, /\b(?:rib|bban|compte)\b/i)) return null;
+    return { kind: 'IBAN', why: 'rib', check: valid ? 'valid' : 'invalid' };
+  });
+
 const cardRule: Rule = (text) =>
-  scan(text, new RegExp(`(?<![\\w+])[2-6]\\d{3}(?:[ \\u00a0\\u202f-]?\\d{4}){2}[ \\u00a0\\u202f-]?\\d{3,4}(?![\\w])`), (value, m) => {
-    const valid = luhn(value);
-    if (!valid && !near(m, /carte|card|visa|mastercard|cb\b/i)) return null;
+  scan(text, new RegExp(`(?<![\\w+])\\d{4}(?:[ \\u00a0\\u202f-]?\\d{4}){2}[ \\u00a0\\u202f-]?\\d{3,4}(?![\\w])`), (value, m) => {
+    const valid = /^[2-6]/.test(value) && luhn(value);
+    // Four groups of four digits are a card number, even mistyped.
+    const grouped = /^\d{4}([ \u00a0\u202f-])\d{4}\1\d{4}\1\d{4}$/.test(value);
+    if (!valid && !grouped && !near(m, /carte|card|visa|mastercard|cb\b/i)) return null;
     return { kind: 'CARTE', why: 'carte', check: valid ? 'valid' : 'invalid' };
   });
 
@@ -95,6 +105,11 @@ const phoneRule: Rule = (text) => [
     kind: 'TELEPHONE',
     why: 'telephone',
   })),
+  // Any other layout, when the word is there: « Tél. : (04378) 544183 ».
+  ...scan(text, /(?:t[ée]l(?:[ée]phone)?|phone|portable|mobile|fax)\b\.?[^\S\n]*(?:n[°o]\.?[^\S\n]*)?:?[^\S\n]*(?<v>[(+]?\d[\d ().\u00a0\u202f/-]{6,18}\d)(?![\w])/i, () => ({
+    kind: 'TELEPHONE',
+    why: 'telephone',
+  })),
   ...scan(text, /(?<![\w+])\+\d{1,3}(?:[ \u00a0\u202f.-]?\(?\d{1,4}\)?){2,6}(?![\w])/, (value) => {
     const n = value.replace(/\D/g, '').length;
     return n >= 8 && n <= 15 ? { kind: 'TELEPHONE', why: 'telephone' } : null;
@@ -111,7 +126,7 @@ const addressRule: Rule = (text) => [
   ...scan(
     text,
     new RegExp(
-      `(?<![\\w])\\d{1,4}(?:${S}?(?:bis|ter|quater|[A-Da-d]))?,?${S}+${VOIE}${S}+[^\\n,;.()]{2,60}?(?=[,;.()\\n]|${S}+\\d{5}\\b|$)(?:[,]?[ \\u00a0\\u202f]*\\n?[ \\u00a0\\u202f]*\\d{5}${S}+${WORD}(?:[ \\u00a0\\u202f-]${WORD})*(?:${S}+cedex(?:${S}+\\d{1,2})?)?)?`,
+      `(?<![\\w])\\d{1,4}(?:${S}?(?:bis|ter|quater|[A-Da-d]))?,?${S}+${VOIE}${S}+[^\\n,;.()]{2,60}?(?=[,;.()\\n]|${S}+\\d{5}\\b|$)(?:[,]?[ \\u00a0\\u202f]*\\n?[ \\u00a0\\u202f]*\\d{5}${S}+${WORD}(?:[ \\u00a0\\u202f-]${WORD})*(?:${S}+cedex(?:${S}+\\d{1,2})?)?(?:,${S}*France)?)?`,
       'i',
     ),
     () => ({ kind: 'ADRESSE', why: 'adresse' }),
@@ -119,13 +134,13 @@ const addressRule: Rule = (text) => [
   // Postal code and town alone.
   ...scan(
     text,
-    new RegExp(`(?<![\\w€])(?:F-)?(?:0[1-9]|[1-8]\\d|9[0-8])\\d{3}${S}+(?!(?:EUR|Euros?|Kg|Km)\\b)[${UP}][${UP}${LOW}'’-]+(?:[ \\u00a0\\u202f-][${UP}][${UP}${LOW}'’-]+)*(?:${S}+(?:CEDEX|Cedex|cedex)(?:${S}+\\d{1,2})?)?`),
+    new RegExp(`(?<![\\w€])(?:F-)?(?:0[1-9]|[1-8]\\d|9[0-8])\\d{3}${S}+(?!(?:EUR|Euros?|Kg|Km)\\b)[${UP}][${UP}${LOW}'’-]+(?:[ \\u00a0\\u202f-][${UP}][${UP}${LOW}'’-]+)*(?:${S}+(?:CEDEX|Cedex|cedex)(?:${S}+\\d{1,2})?)?(?:,${S}*France)?`),
     () => ({ kind: 'ADRESSE', why: 'code postal' }),
   ),
 ];
 
 const birthRule: Rule = (text) => [
-  ...scan(text, new RegExp(`(?:\\bn[ée]{1,2}(?:\\(e\\)|\\.e|·e)?${S}+(?:le|en)|naissance|\\bDDN|date of birth|\\bborn(?:${S}+on)?)[^\\d\\n]{0,20}(?<v>${DATE})`, 'i'), () => ({
+  ...scan(text, new RegExp(`(?:\\bn[ée]{1,2}(?:\\(e\\)|\\.e|·e)?${S}+(?:le|en)|naissance|\\bDDN|date[ _\\\\]*of[ _\\\\]*birth|\\bborn(?:${S}+on)?)[^\\d\\n]{0,20}(?<v>${DATE})`, 'i'), () => ({
     kind: 'NAISSANCE',
     why: 'date de naissance',
   })),
@@ -150,7 +165,7 @@ const referenceRule: Rule = (text) =>
   scan(
     text,
     new RegExp(
-      `(?:allocataire|adh[ée]rent|assur[ée]e?|client(?:e)?|b[ée]n[ée]ficiaire|dossier|contrat|police|passeport|permis|titre de s[ée]jour|carte d['’]identit[ée]|compte|matricule|sinistre|patiente?|usager|abonn[ée]e?|locataire|customer|account|policy|r[ée]f[ée]rence)[^\\S\\n]*(?:(?:n[°ºo]\\.?|num[ée]ro|number|no\\.?|id)[^\\S\\n]*)?(?:de[^\\S\\n]+\\w+[^\\S\\n]*)?[:#]?[^\\S\\n]*(?<v>(?=[A-Z0-9/-]*\\d[A-Z0-9/-]*\\d[A-Z0-9/-]*\\d)[A-Z0-9][A-Z0-9/-]{3,24}(?:${S}[A-Z](?![\\w]))?)(?![\\w])`,
+      `(?:allocataire|adh[ée]rent|assur[ée]e?|client(?:e)?|b[ée]n[ée]ficiaire|dossier|contrat|police|passeport|permis|titre de s[ée]jour|carte d['’]identit[ée]|compte|matricule|sinistre|patiente?|usager|abonn[ée]e?|locataire|identifiant|identification|employ[ée]e?|salari[ée]e?|customer|employee|account|policy|routing|bban|r[ée]f[ée]rence)[ _]*(?:(?:n[°ºo]\\.?|num[ée]ro|number|no\\.?|id)[^\\S\\n]*)?(?:de[^\\S\\n]+\\w+[^\\S\\n]*)?[:#]?[^\\S\\n]*(?<v>(?=[A-Z0-9/-]*\\d[A-Z0-9/-]*\\d[A-Z0-9/-]*\\d)[A-Z0-9][A-Z0-9/-]{3,24}(?:${S}[A-Z](?![\\w]))?)(?![\\w])`,
       'i',
     ),
     (value) => (/^\d{4}$/.test(value) || new RegExp(`^${DATE}$`, 'i').test(value) ? null : { kind: 'IDENTIFIANT', why: 'référence' }),
@@ -159,6 +174,9 @@ const referenceRule: Rule = (text) =>
 const NOT_NAMES = new Set(
   'monsieur madame mademoiselle messieurs mesdames le la les un une directeur directrice président présidente maire ministre préfet préfète juge docteur maître votre notre ce cette je vous nous objet cher chère agréer responsable gestionnaire conseiller conseillère'.split(' '),
 );
+/** United States social security number, common in translated forms. */
+const ssnRule: Rule = (text) => scan(text, /(?<![\w-])\d{3}-\d{2}-\d{4}(?![\w-])/, () => ({ kind: 'IDENTIFIANT', why: 'ssn' }));
+
 /** « Mme Claire Morel »: after a civility, capitalised words are a name. */
 const civilityRule: Rule = (text) =>
   scan(
@@ -181,6 +199,7 @@ const kinRule: Rule = (text) =>
 export const RULES: Record<string, { kind: Kind; run: Rule }> = {
   nir: { kind: 'NIR', run: nirRule },
   iban: { kind: 'IBAN', run: ibanRule },
+  rib: { kind: 'IBAN', run: ribRule },
   carte: { kind: 'CARTE', run: cardRule },
   siret: { kind: 'SIRET', run: siretRule },
   telephone: { kind: 'TELEPHONE', run: phoneRule },
@@ -191,6 +210,7 @@ export const RULES: Record<string, { kind: Kind; run: Rule }> = {
   plaque: { kind: 'PLAQUE', run: plateRule },
   reference: { kind: 'IDENTIFIANT', run: referenceRule },
   civilite: { kind: 'PERSONNE', run: civilityRule },
+  etranger: { kind: 'IDENTIFIANT', run: ssnRule },
   parente: { kind: 'PERSONNE', run: kinRule },
 };
 

@@ -28,6 +28,11 @@ describe('merge', () => {
     const t = 'voir Lacroix demain';
     expect(merge(t, [model(t, 'Lacr')]).map((x) => t.slice(x.start, x.end))).toEqual(['Lacroix']);
   });
+  it('completes an address with its flat and a name with its initial', () => {
+    const t = 'Margot S. Baron, 12 rue des Lilas, bâtiment C, appt 14B, puis Paris';
+    const s = merge(t, [...runRules(t), model(t, 'Margot')]);
+    expect(s.map((x) => t.slice(x.start, x.end))).toEqual(['Margot S. Baron', '12 rue des Lilas, bâtiment C, appt 14B']);
+  });
   it('never returns overlapping spans', () => {
     const s = merge(LETTER, [...runRules(LETTER), model(LETTER, 'Claire Morel\n27 bis'), model(LETTER, 'Karim Benali, et', 'ADRESSE')]);
     for (let i = 1; i < s.length; i++) expect(s[i]!.start).toBeGreaterThanOrEqual(s[i - 1]!.end);
@@ -74,7 +79,7 @@ describe('round trip', () => {
   });
   it('no masked value survives in the masked text', () => {
     for (const item of m.items) expect(m.text).not.toContain(item.text);
-    expect(m.text).toContain('268 €');
+    expect(m.text).toContain('268\u00a0€');
   });
   it('labels moved, repeated and dressed up by the assistant', () => {
     const answer =

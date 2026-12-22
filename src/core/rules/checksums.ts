@@ -49,6 +49,16 @@ export function nir(value: string): boolean {
   return key !== null && key === Number(s.slice(13));
 }
 
+/** Key of a French RIB: bank (5), branch (5), account (11, letters allowed), key (2). */
+export function rib(value: string): boolean {
+  const s = value.replace(/\s/g, '').toUpperCase();
+  if (!/^\d{10}[A-Z0-9]{11}\d{2}$/.test(s)) return false;
+  // Letters count as 1 to 9, starting again at J (1) and S (2).
+  const plain = [...s].map((c) => (/\d/.test(c) ? c : c < 'J' ? c.charCodeAt(0) - 64 : c < 'S' ? c.charCodeAt(0) - 73 : c.charCodeAt(0) - 81)).join('');
+  const sum = 89 * mod(plain.slice(0, 5), 97) + 15 * mod(plain.slice(5, 10), 97) + 3 * mod(plain.slice(10, 21), 97);
+  return 97 - (sum % 97) === Number(s.slice(21));
+}
+
 /** Lengths from the SWIFT IBAN registry, for the countries met in French paperwork. */
 export const IBAN_LENGTH: Record<string, number> = {
   AD: 24, AT: 20, BE: 16, BG: 22, CH: 21, CY: 28, CZ: 24, DE: 22, DK: 18, EE: 20, ES: 24,

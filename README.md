@@ -42,9 +42,31 @@ People paste letters, contracts and medical notes into online assistants. The na
 
 `node scripts/eval.mjs` runs the code of the page in Node, with the same WebAssembly runtime, and writes `src/data/eval.json`. The page reads that file.
 
-{{RESULTS}}
+Share of personal characters still visible after masking:
 
-A leak is a letter or digit of a personal item that stays visible. Threshold and window size were chosen on the training split with `node scripts/tune.mjs`; the test split is only used to report. {{SKIPPED}} Organisations, plain dates, passwords and network addresses are out of scope and listed in `eval.json`.
+| Test set | Rules alone | Model alone | Both | Precision | Ordinary characters masked | Documents with no leak |
+|---|---|---|---|---|---|---|
+| 443 synthetic French documents (gretelai/synthetic_pii_finance_multilingual, whole test split) | 60.7 % | 14.9 % | **7.3 %** | 64.8 % | 2.5 % | 320 of 443 |
+| 15 invented administrative letters, written for this project | 25.6 % | 20.8 % | **2.9 %** | 96.4 % | 1.4 % | 10 of 15 |
+
+The second set is easier and comes from the same hand as the rules. It is there for the French identifiers that the public set lacks, not as proof.
+
+By type, on the public set, rules and model together:
+
+| Type | Items | Fully masked | Partly masked | Characters still visible |
+|---|---|---|---|---|
+| Person | 544 | 420 | 92 | 9.2 % |
+| Address | 340 | 272 | 54 | 4.8 % |
+| File, customer or foreign number | 96 | 85 | 2 | 11.5 % |
+| Phone | 71 | 68 | 0 | 3.4 % |
+| E-mail | 34 | 34 | 0 | 0.0 % |
+| IBAN | 23 | 17 | 4 | 9.6 % |
+| Birth date | 21 | 18 | 0 | 12.8 % |
+| Bank card | 14 | 11 | 3 | 4.3 % |
+
+The precision is a floor: the public set leaves many real names, phone numbers and e-mails without an annotation, and masking them counts as an error here.
+
+A leak is a letter or digit of a personal item that stays visible. Threshold and window size were chosen on the training split with `node scripts/tune.mjs`; the test split is only used to report. 61 annotations that hold no value (« [Nom du client] », « BBAN ») are skipped. Organisations, plain dates, passwords and network addresses are out of scope and listed in `eval.json`.
 
 ## Decisions
 
@@ -57,10 +79,12 @@ A leak is a letter or digit of a personal item that stays visible. Threshold and
 ## Limits
 
 - The claim is: the browser blocks anything the code of this page tries to send. Browser extensions, screenshots and copy and paste are out of reach of a web page.
+- `connect-src` does not cover WebRTC. The page removes `RTCPeerConnection` from the frame by script, before any document is opened. That stops an accident, not a hostile script: a new empty inner frame would bring the function back.
 - It misses things. See the table above, and read the text again before sending it.
 - French paperwork first. The interface exists in English, the rules do not.
 - Text only: no OCR, and the layout of Word and PDF files is lost.
-- Tested automatically in Chromium only.
+- Tested automatically in Chromium only, on a desktop computer. The phone layout is tested at 375 px in the same browser, not on a real phone.
+- No service worker: opening the page itself needs the network, only the work after the cut does not.
 
 ## Run it
 

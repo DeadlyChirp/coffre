@@ -15,7 +15,20 @@ export const OUT = {
 };
 const NEEDS_DIGIT = new Set(['TELEPHONE', 'NAISSANCE', 'IBAN', 'CARTE', 'IDENTIFIANT']);
 
-/** Template slots (« [Nom du client] ») and label noise (« BBAN » annotated as an account) hold no personal data. */
+const TEMPLATE_NAME = /\b(?:nom|name|pr[ée]nom|b[ée]n[ée]ficiaire|representative)\b/i;
+
+/**
+ * Annotations that hold no personal data: a number without a digit (« BBAN »), an e-mail without an @, and
+ * template slots (« [Nom du client] », « [Adresse complète] »). They are skipped, and counted in the report.
+ * A real value in brackets (« [Rosina Fagotto] ») is kept.
+ */
+function empty(kind, value) {
+  if (NEEDS_DIGIT.has(kind)) return !/\d/.test(value);
+  if (kind === 'EMAIL') return !value.includes('@');
+  if (!/[[\]]/.test(value)) return false;
+  return kind === 'ADRESSE' ? !/\d/.test(value) : TEMPLATE_NAME.test(value);
+}
+
 export function goldOf(doc) {
   const keep = [];
   const skip = [];
@@ -23,7 +36,7 @@ export function goldOf(doc) {
   for (const s of doc.spans) {
     const value = doc.text.slice(s.start, s.end);
     const kind = s.kind ?? MAP[s.label];
-    if (/[[\]]/.test(value) || (kind && NEEDS_DIGIT.has(kind) && !/\d/.test(value))) {
+    if (kind && empty(kind, value)) {
       placeholders++;
       skip.push(s);
     } else if (kind) keep.push({ ...s, kind });

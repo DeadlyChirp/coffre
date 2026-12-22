@@ -58,7 +58,7 @@ export function merge(text: string, found: Span[]): Span[] {
       if (rest) queue.push(rest);
     }
   }
-  return glue(text, kept.sort((a, b) => a.start - b.start));
+  return glue(text, stretch(text, glue(text, kept.sort((a, b) => a.start - b.start))));
 }
 
 /** Trims a leftover without letting it grow back over its neighbour. */
@@ -67,6 +67,22 @@ function snapInside(text: string, s: Span): Span | null {
   while (start < end && !WORD.test(text[start]!)) start++;
   while (end > start && !WORD.test(text[end - 1]!)) end--;
   return end - start >= 2 ? { ...s, start, end } : null;
+}
+
+/** What may follow a street line and still be part of the address. */
+const UNIT = /^,?[ \u00a0\u202f]*(?:appartement|appt|apt|app|b[âa]timent|b[âa]t|escalier|esc|[ée]tage|porte|studio|flat|suite|piso|piano|bo[îi]te|BP|CS)\b\.?[ \u00a0\u202f]*[\p{L}\p{N}]{1,6}(?:\/[\p{L}\p{N}]{1,4})?(?![\p{L}\p{N}])/iu;
+/** « Margot » followed by « S. Baron ». */
+const INITIAL = /^ \p{Lu}\.? \p{Lu}[\p{L}'’-]+/u;
+
+/** Completes an address with its flat number and a first name with an initial and a surname. */
+function stretch(text: string, spans: Span[]): Span[] {
+  return spans.map((s, i) => {
+    const limit = spans[i + 1]?.start ?? text.length;
+    let end = s.end;
+    const more = s.kind === 'ADRESSE' ? UNIT : s.kind === 'PERSONNE' ? INITIAL : null;
+    for (let m = more?.exec(text.slice(end, limit)); m && end - s.end < 40; m = more?.exec(text.slice(end, limit))) end += m[0].length;
+    return end === s.end ? s : { ...s, end };
+  });
 }
 
 /** « Claire » + « Morel », or a street line + the town on the next line, make one item. */

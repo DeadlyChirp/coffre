@@ -32,6 +32,10 @@ export class Cable {
   private state: 'plugged' | 'swinging' | 'falling' | 'gone' = 'plugged';
   private anchor = { x: 0, y: 0 };
   private seat = { x: 0, y: 0 };
+  /** Which way the cable leaves the plug, per link: a little towards its anchor. */
+  private get lean(): number {
+    return Math.max(-0.16, Math.min(0.16, (this.anchor.x - this.seat.x) / 900));
+  }
   /** How far the hand has pulled the plug out of its seat, before it gives way. */
   private tug = { x: 0, y: 0 };
   private pulses: number[] = [];
@@ -46,6 +50,8 @@ export class Cable {
   private readonly shine: SVGPathElement;
   private readonly bulge: SVGPathElement;
   private readonly plug: SVGGElement;
+  /** Hides the part of the plug that is inside the socket. */
+  private readonly slot: SVGRectElement;
 
   constructor(options: CableOptions) {
     this.o = options;
@@ -55,6 +61,7 @@ export class Cable {
     this.shine = q('.shine');
     this.bulge = q('.bulge');
     this.plug = q('.plug');
+    this.slot = q('#slot-rect');
     this.place();
     this.hang();
     addEventListener('resize', () => {
@@ -103,6 +110,7 @@ export class Cable {
       return;
     }
     this.state = 'swinging';
+    this.o.svg.querySelector('#slot-clip')!.removeAttribute('clip-path');
     this.since = 0;
     const end = this.points[COUNT - 1]!;
     end.px = end.x - kick.x * STEP;
@@ -127,6 +135,7 @@ export class Cable {
     this.anchor = { x: Math.min(this.seat.x + (wide ? 150 : 46), document.documentElement.clientWidth - 16), y: -26 };
     this.o.svg.setAttribute('width', String(document.documentElement.clientWidth));
     this.o.svg.setAttribute('height', String(innerHeight));
+    this.slot.setAttribute('height', String(300 + this.seat.y + 3));
     const h = this.o.handle.style;
     h.left = `${this.seat.x - 32}px`;
     h.top = `${this.seat.y - 78}px`;
@@ -140,7 +149,7 @@ export class Cable {
   private hang(): void {
     const a = this.anchor;
     const b = this.collar;
-    this.length = (Math.hypot(b.x - a.x, b.y - a.y) * 1.1) / (COUNT - 1);
+    this.length = (Math.hypot(b.x - a.x, b.y - a.y) * 1.025) / (COUNT - 1);
     this.points = Array.from({ length: COUNT }, (_, i) => {
       const t = i / (COUNT - 1);
       const x = a.x + (b.x - a.x) * t;
@@ -215,6 +224,10 @@ export class Cable {
     if (this.state !== 'falling') Object.assign(a, this.anchor);
     if (!free) Object.assign(b, this.collar);
     for (let k = 0; k < 18; k++) {
+      // A real cable leaves its plug straight up before it bends.
+      if (!free) {
+        for (const j of [1, 2]) Object.assign(this.points[n - j]!, { x: b.x + this.lean * this.length * j * j, y: b.y - this.length * j });
+      }
       for (let i = 0; i < n; i++) {
         const p = this.points[i]!;
         const q = this.points[i + 1]!;
@@ -239,7 +252,7 @@ export class Cable {
         const dx = q.x - p.x;
         const dy = q.y - p.y;
         const d = Math.hypot(dx, dy) || 1e-6;
-        const min = this.length * 1.86;
+        const min = this.length * (free ? 1.86 : 1.97);
         if (d >= min) continue;
         const off = ((d - min) / d) * 0.25;
         const lockP = (i === 0 && this.state !== 'falling') || (i === n && !free);
@@ -314,9 +327,9 @@ function dashes(places: number[]): string {
   const out: number[] = [0];
   let at = 0;
   for (const p of places) {
-    const from = Math.max(at, p - 0.025);
-    out.push(from - at, 0.05);
-    at = from + 0.05;
+    const from = Math.max(at, p);
+    out.push(from - at, 0.012);
+    at = from + 0.012;
   }
   out.push(2);
   return out.map((x) => x.toFixed(4)).join(' ');

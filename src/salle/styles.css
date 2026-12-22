@@ -70,14 +70,16 @@ h1 { font: 400 32px/1.06 var(--letter); letter-spacing: -0.01em; text-wrap: bala
 
 .sheet { position: relative; background: var(--paper); padding: 46px clamp(18px, 5.6vw, 64px) 52px; box-shadow: 0 1px 0 var(--line), 0 22px 28px -24px rgb(23 33 44 / .55); transform-origin: 80% 0; }
 .letter { font: 400 17px/1.62 var(--letter); white-space: pre-wrap; overflow-wrap: break-word; min-height: 420px; }
-.letter.sample::first-line { font-weight: 700; font-size: 22px; }
+.letter.sample::first-line { font-weight: 700; font-size: 20px; }
 .socket { position: absolute; top: -9px; right: clamp(18px, 7vw, 74px); width: 46px; height: 17px; background: var(--line); border-radius: var(--radius) var(--radius) 0 0; }
 .socket::before { content: ""; position: absolute; left: 11px; top: 4px; width: 24px; height: 7px; background: var(--ink-soft); }
 
 /* A bar runs along the words like a marker, line after line. */
 .item { cursor: pointer; border-radius: 0; padding: .1em .06em; margin: 0 -.06em; background: linear-gradient(var(--bar), var(--bar)) left center / 0% 100% no-repeat; -webkit-box-decoration-break: slice; box-decoration-break: slice; }
 .item.near { font-family: "Redaction 50", var(--letter); }
-.item.on { background-size: 100% 100%; color: transparent; transition: background-size 210ms cubic-bezier(.3, .1, .2, 1), color 0ms 190ms; }
+/* The ink takes the colour of the bar first, so nothing shows through it, and leaves once covered. */
+.item.on { background-size: 100% 100%; color: transparent; transition: background-size 210ms cubic-bezier(.3, .1, .2, 1); animation: ink 210ms step-end; }
+@keyframes ink { from { color: var(--bar); } }
 .item.on::selection { background: none; color: transparent; }
 .item.open { font-family: "Redaction 35", var(--letter); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .item:focus-visible { outline-offset: 2px; }
@@ -139,7 +141,7 @@ footer p + p { margin-top: 8px; color: var(--ink-soft); }
 .sleeve { stroke: var(--line); stroke-width: 13; }
 .fill { stroke: var(--signal); stroke-width: 13; }
 .shine { stroke: #f0724f; stroke-width: 2.5; transform: translate(-2.5px, 0); }
-.bulge { stroke: var(--signal); stroke-width: 20; }
+.cable .bulge { stroke: var(--signal); stroke-width: 18; stroke-linecap: round; }
 .shell { fill: #e9eef2; stroke: var(--ink); stroke-width: 1.5; }
 .clip { fill: none; stroke: var(--ink); stroke-width: 1.5; }
 .tongue { fill: #e9eef2; stroke: var(--ink); stroke-width: 1.5; }
@@ -155,8 +157,8 @@ footer p + p { margin-top: 8px; color: var(--ink-soft); }
   .desk { padding-top: 150px; }
   h1 { font-size: 52px; max-width: none; }
   #sub { font-size: 19px; max-width: 34ch; margin-top: 16px; }
-  [data-phase="ready"] h1 { font-size: clamp(76px, 8.2vw, 116px); }
-  [data-phase="cut"] h1, [data-phase="reading"] h1 { font-size: clamp(76px, 8.2vw, 116px); }
+  [data-phase="ready"] h1 { font-size: clamp(54px, 6.7vw, 100px); }
+  [data-phase="cut"] h1, [data-phase="reading"] h1 { font-size: clamp(66px, 8.2vw, 116px); }
   [data-phase="done"] h1 { font-size: clamp(48px, 5vw, 68px); }
   #proof { margin-top: 28px; }
   #proof-title { font-size: 17px; }
@@ -165,11 +167,17 @@ footer p + p { margin-top: 8px; color: var(--ink-soft); }
   #ways code { font-size: 15px; }
   .status .acts { margin-top: 28px; }
   .letter { font-size: 18px; }
-  .desks { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+  .letter.sample::first-line { font-size: 25px; }
+  .desks { grid-template-columns: minmax(0, 9fr) minmax(0, 10fr) minmax(0, 12fr); gap: 28px; }
   .yours { display: grid; grid-template-columns: minmax(0, 1fr) min(640px, 52vw); column-gap: 56px; }
   .yours > :not(textarea, .acts, .problem) { grid-column: 1; }
   .yours textarea { grid-column: 2; grid-row: 1 / span 3; margin: 0 0 14px; }
   .yours .acts, .yours .problem { grid-column: 2; }
+  /* Same two columns as the letter above: the title on the left, what it says on the right. */
+  .misses, .limits { display: grid; grid-template-columns: minmax(0, 1fr) min(640px, 52vw); column-gap: 56px; }
+  .misses > *, .limits > * { grid-column: 2; min-width: 0; }
+  .misses > h2, .limits > h2 { grid-column: 1; grid-row: 1 / span 2; }
+  .misses > .lead, .limits > .lead { margin-top: 6px; }
   #word-form { grid-template-columns: auto 1fr auto; align-items: center; }
   #word-form label { grid-column: auto; }
 }
@@ -177,12 +185,13 @@ footer p + p { margin-top: 8px; color: var(--ink-soft); }
 /* On a phone the two actions stay under the thumb once the letter is masked. */
 @media (max-width: 899px) {
   .status .acts { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; padding: 10px var(--pad) calc(10px + env(safe-area-inset-bottom)); background: var(--ground-low); justify-content: space-between; flex-wrap: nowrap; gap: 14px; }
-  .status .acts .main { flex: 1; padding: 0 12px; }
+  .status .acts :is(.main, .plain) { font-size: 16px; white-space: nowrap; }
+  .status .acts .main { flex: 1; padding: 0 10px; }
   footer { padding-bottom: 96px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .item.on { transition: none; }
+  .item.on { transition: none; animation: none; }
   #ways .shot, #ways .shot::after, #ways code { animation: none; }
 }

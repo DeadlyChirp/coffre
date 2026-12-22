@@ -31,7 +31,7 @@ export interface Options {
   /** Longest window, special tokens excluded. */
   window: number;
 }
-export const DEFAULTS: Options = { floor: 0.5, window: 200 };
+export const DEFAULTS: Options = { floor: 0.2, window: 200 };
 
 /** One word of the text with its best label and the probability that it is personal. */
 export interface Word {

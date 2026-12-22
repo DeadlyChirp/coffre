@@ -203,7 +203,7 @@ function reason(item: Item): string {
   if (item.source === 'repeat') return s.why.repeat;
   if (item.source === 'model') return s.why.model(percent(Math.min(item.score ?? 0, 0.999)));
   if (item.check === 'invalid') return s.why.invalid;
-  if (item.check === 'valid') return item.kind === 'NIR' ? s.why.nir : item.kind === 'IBAN' ? s.why.iban : s.why.luhn;
+  if (item.check === 'valid') return item.kind === 'NIR' ? s.why.nir : item.why === 'rib' ? s.why.rib : item.kind === 'IBAN' ? s.why.iban : s.why.luhn;
   return s.why.rule;
 }
 
@@ -248,25 +248,26 @@ $('letter').addEventListener('copy', (e) => {
   e.preventDefault();
 });
 
+/** Every place where the word stands on its own, and those that no bar covers yet. */
+function places(value: string): { all: number; bare: Span[] } {
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'giu');
+  const hits = [...state.text.matchAll(re)].map((m): Span => ({ start: m.index, end: m.index + m[0].length, kind: guess(value), source: 'hand', why: 'hand' }));
+  return { all: hits.length, bare: hits.filter((h) => !state.spans.some((x) => x.start < h.end && h.start < x.end)) };
+}
+
 function relabel(): void {
-  const hand: Span[] = [];
-  for (const value of state.hand) {
-    const re = new RegExp(`(?<![\\p{L}\\p{N}])${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'giu');
-    for (const m of state.text.matchAll(re)) {
-      const near = state.spans.find((x) => x.start < m.index + value.length && m.index < x.end);
-      if (!near) hand.push({ start: m.index, end: m.index + value.length, kind: guess(value), source: 'hand', why: 'hand' });
-    }
-  }
+  const hand = state.hand.flatMap((value) => places(value).bare);
   state.masked = label(state.text, hand.length ? merge(state.text, [...state.spans, ...hand]) : state.spans);
 }
 
 const guess = (value: string): Kind => (/\d/.test(value) ? 'IDENTIFIANT' : 'PERSONNE');
 
 function maskWord(value: string): void {
-  const count = [...state.text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'giu'))].length;
+  const { all, bare } = places(value);
+  const count = bare.length;
   const note = $('note');
-  if (!count) {
-    note.textContent = s.wordMissing(value);
+  if (!count || state.hand.includes(value)) {
+    note.textContent = all ? s.wordAlready(value) : s.wordMissing(value);
     return;
   }
   state.hand.push(value);

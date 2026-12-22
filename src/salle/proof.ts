@@ -64,7 +64,14 @@ export async function tryToSend(text: string, onOutcome: (o: Outcome) => void): 
       'form',
       /^form-action/,
       () => {
+        // Aimed at an empty inner frame: a refused submission would otherwise replace this page by an error page.
+        const inner = document.createElement('iframe');
+        inner.name = 'essai';
+        inner.className = 'attempt';
+        inner.hidden = true;
+        document.body.append(inner);
         const form = document.createElement('form');
+        form.target = 'essai';
         form.method = 'post';
         form.action = target;
         const field = document.createElement('textarea');
@@ -84,7 +91,7 @@ export async function tryToSend(text: string, onOutcome: (o: Outcome) => void): 
     const wait = violation(expect);
     attempt(() => (passed = true));
     const e = await wait;
-    document.querySelector('form.attempt')?.remove();
+    document.querySelectorAll('.attempt').forEach((el) => el.remove());
     const outcome = { way, blocked: e !== null && !passed, directive: e?.effectiveDirective ?? null, policy: e?.originalPolicy ?? null };
     all.push(outcome);
     onOutcome(outcome);

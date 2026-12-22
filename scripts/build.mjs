@@ -72,8 +72,8 @@ for (const [name, path] of sources) {
 // 4. Host page and headers.
 await build({ ...common, define: { __ASSETS__: JSON.stringify(assets) }, build: { outDir: dist, emptyOutDir: false, target: 'es2022', modulePreload: false } });
 const headers = (await readFile(join(root, 'public/_headers'), 'utf8'))
-  .replace('{{FRAME_SCRIPT}}', `'sha256-${sha(script, 'base64')}'`)
-  .replace('{{FRAME_STYLE}}', `'sha256-${sha(style, 'base64')}'`);
+  .replaceAll('{{FRAME_SCRIPT}}', `'sha256-${sha(script, 'base64')}'`)
+  .replaceAll('{{FRAME_STYLE}}', `'sha256-${sha(style, 'base64')}'`);
 await writeFile(join(dist, '_headers'), headers);
 
 const kb = (n) => `${(n / 1024).toFixed(0)} KB`;

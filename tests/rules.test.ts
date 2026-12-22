@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { iban, luhn, nir, nirKey, siret } from '../src/core/rules/checksums.ts';
+import { iban, luhn, nir, nirKey, rib, siret } from '../src/core/rules/checksums.ts';
 import { runRules } from '../src/core/rules/index.ts';
 import type { Kind } from '../src/core/types.ts';
 
@@ -25,6 +25,11 @@ describe('checksums', () => {
     expect(iban('FR76 3000 6000 0112 3456 7890 188')).toBe(false);
     expect(iban('FR76 3000 6000 0112 3456 7890')).toBe(false);
   });
+  it('checks the key of a RIB, letters included', () => {
+    expect(rib('30006 00001 12345678901 89')).toBe(true);
+    expect(rib('20041 01005 0500013M026 06')).toBe(true);
+    expect(rib('30006 00001 12345678901 88')).toBe(false);
+  });
   it('checks cards and company numbers with Luhn, La Poste apart', () => {
     expect(luhn('4970 1012 3456 7893')).toBe(true);
     expect(luhn('4970 1012 3456 7890')).toBe(false);
@@ -47,7 +52,8 @@ describe('rules on text', () => {
   });
   it('card: needs Luhn or the word', () => {
     expect(found('payé avec 4970 1012 3456 7893', 'CARTE')).toEqual(['4970 1012 3456 7893']);
-    expect(found('numéro 4970 1012 3456 7890', 'CARTE')).toEqual([]);
+    expect(found('numéro 4970101234567890', 'CARTE')).toEqual([]);
+    expect(found('numéro 4970 1012 3456 7890', 'CARTE')).toEqual(['4970 1012 3456 7890']);
     expect(found('carte bancaire 4970 1012 3456 7890', 'CARTE')).toEqual(['4970 1012 3456 7890']);
   });
   it('SIRET with its key, SIREN with its word', () => {
@@ -59,6 +65,7 @@ describe('rules on text', () => {
     for (const n of ['06 39 98 41 27', '06.39.98.41.27', '0639984127', '+33 6 39 98 41 27', '+33 (0)6 39 98 41 27', '0033 6 39 98 41 27']) {
       expect(found(`Appelez le ${n}, merci`, 'TELEPHONE')).toEqual([n]);
     }
+    expect(found('Tél. : (04378) 544183', 'TELEPHONE')).toEqual(['(04378) 544183']);
     expect(found('lot 063998412799', 'TELEPHONE')).toEqual([]);
     expect(found('Total : 212 € et 268 €', 'TELEPHONE')).toEqual([]);
   });

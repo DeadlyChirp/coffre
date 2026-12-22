@@ -56,7 +56,7 @@ const done = (frame: Frame) => frame.waitForSelector('#after:not([hidden])', { s
 const plug = (frame: Frame) => frame.locator('#plug');
 const masked = (frame: Frame) => frame.locator('#masked').evaluate((el) => el.textContent ?? '');
 
-const SECRETS = ['Claire Morel', 'Morel', 'Tanneurs', 'VL-2026-48213', 'Karim', 'Benali', '3 mai 2019', '2 84 05', 'FR76', '06 39 98', 'claire.morel', 'Lacroix', '04 65 71'];
+const SECRETS = ['Claire Morel', 'Morel', 'Tanneurs', 'VL-2026-48213', 'Karim', 'Benali', 'mai 2019', '2 84 05', 'FR76', '06 39 98', 'claire.morel', 'Lacroix', '04 65 71'];
 
 test('pull the plug: four attempts refused by the browser, then the letter is masked', async ({ page }) => {
   const { frame, errors } = await open(page);
@@ -75,7 +75,7 @@ test('pull the plug: four attempts refused by the browser, then the letter is ma
 
   const text = await masked(frame);
   for (const secret of SECRETS) expect(text, secret).not.toContain(secret);
-  expect(text).toContain('268 €');
+  expect(text).toContain('268\u00a0€');
   expect(errors).toEqual([]);
 });
 
@@ -196,12 +196,15 @@ test('a bar explains itself, a missed word can be masked, English works', async 
 });
 
 for (const width of [375, 1280]) {
-  test(`nothing scrolls sideways at ${width} px`, async ({ page }) => {
+  test(`nothing scrolls or sticks out sideways at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 812 });
-    const { frame } = await open(page);
+    const { frame } = await open(page, width === 375 ? '' : '?lang=en');
     await plug(frame).click();
     await done(frame);
     expect(await frame.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    // The page clips what sticks out, so each control is measured too.
+    const out = await frame.evaluate(() => [...document.querySelectorAll('button, a, input, textarea, h1')].filter((e) => e.checkVisibility() && !(e as HTMLInputElement).matches('[type=file]')).filter((e) => { const b = e.getBoundingClientRect(); return b.left < 0 || b.right > innerWidth; }).map((e) => e.id || e.textContent));
+    expect(out).toEqual([]);
   });
 }
 
